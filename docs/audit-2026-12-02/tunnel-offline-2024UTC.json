@@ -1,0 +1,44 @@
+{
+  "checkedAt": "2026-12-02T20:24:45Z",
+  "timezone": "Africa/Cairo",
+  "newExternalUrlCreated": false,
+  "configuredPublicEndpoint": "https://preorder-copier-unraveled.ngrok-free.dev",
+  "targetService": "n8n",
+  "localChecks": {
+    "source": "Owner-supplied live Antigravity report, not repeated from Cloud",
+    "n8n": {
+      "port": 5678,
+      "httpStatus": 200,
+      "path": "/healthz"
+    },
+    "bridge": {
+      "port": 8787,
+      "version": "2.2.0",
+      "httpStatus": 200,
+      "path": "/health"
+    },
+    "ngrok": {
+      "processRunning": false,
+      "inspector4040Available": false,
+      "activeTunnel": false
+    }
+  },
+  "independentChecks": {
+    "source": "Connected Cloud tools and unauthenticated HTTP probe",
+    "localMCP": "Internal error",
+    "publicProbe": {
+      "method": "HEAD",
+      "path": "/mcp-server/http",
+      "status": 404,
+      "ngrokCode": "ERR_NGROK_3200"
+    },
+    "cloudN8n": "reachable",
+    "github": "reachable"
+  },
+  "blocker": "LOCAL_TUNNEL_BOOTSTRAP_REQUIRED",
+  "recoveryPrepared": true,
+  "recoveryExecuted": false,
+  "autostartConfiguredByUs": false,
+  "bridgeExposedPublicly": false,
+  "permissionsChanged": false
+}

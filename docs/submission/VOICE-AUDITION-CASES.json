@@ -1,0 +1,57 @@
+{
+  "status": "awaiting_provider_access",
+  "sameTextForEachProvider": true,
+  "phrases": [
+    {
+      "id": "greeting",
+      "text": "أهلًا بيك، أنا ناصح، مستشارك في حاجاتي ومحتاجاتي."
+    },
+    {
+      "id": "egyptian",
+      "text": "إزيك يا صاحبي، قولي عملت إيه النهارده وإنت راجع من الشغل."
+    },
+    {
+      "id": "numbers",
+      "text": "عندك 3 طلبات، وأقرب حد ليك اسمه محمود على بُعد 400 متر."
+    },
+    {
+      "id": "mixed",
+      "text": "افتح الـdashboard وشوف الـbalance بتاعك."
+    },
+    {
+      "id": "pauses",
+      "text": "استنى شوية، خلّيني أشوف الطلبات اللي حواليك، وبعدين أقولك مين أقرب واحد ليك."
+    }
+  ],
+  "ratings": [
+    "Egyptian dialect",
+    "naturalness",
+    "numbers and names",
+    "mixed Arabic English",
+    "pauses"
+  ],
+  "metrics": [
+    "sendToFirstAudibleMs",
+    "firstSentenceToAudioBytesMs",
+    "interruptionToSilenceMs",
+    "characters",
+    "providerReportedUsage"
+  ],
+  "endToEndLatencyMeasured": false,
+  "blindListeningCompleted": false,
+  "englishPhrases": [
+    {
+      "id": "en-greeting",
+      "text": "Welcome. I am Nasih, your guide inside Hagati and Mehtagati."
+    },
+    {
+      "id": "en-numbers",
+      "text": "There are three requests. The listed value is350Nebu, and availability still needs confirmation."
+    },
+    {
+      "id": "en-control",
+      "text": "Review the details before deciding to publish. Your decision stays yours."
+    }
+  ],
+  "note": "Fixed audition text, not live platform facts; do not treat sample directions or distances as actual results."
+}

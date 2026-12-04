@@ -1,0 +1,19 @@
+{
+  "version": "waboti-family-v1",
+  "owner": "HOSSAM ISMAIL",
+  "referenceCommit": "1688581f40dbfcd39bbcadd7922c85f72f51841f",
+  "assets": {
+    "hagati-logo.png": "31942cfffd07c27084d0000a53eb6a5a1ede1e4d4e8c079f438cddead5a03eb5",
+    "nasih-logo.png": "a233c6f540e377748da07fb099779ca38871b77ba6ab98ec7f6bbcd5e12dc5b7",
+    "waboti-logo.png": "03a2eb2d479b0f12eaf7d8046e67627b9d042c5ee231626902308c8407afbcfb",
+    "sbaw-logo.png": "d1dc7cceae7b72ecd293fcc33460dac073b1f3b772d25292ac0403231ba152df"
+  },
+  "uiFiles": {
+    "FamilyBrand.tsx": "c1a5fba2eb47440690e4e32e000e8786247748ee2095d95565d6fd3acbc86b72",
+    "FamilyHomeHero.tsx": "8cf20750603ac1ec5fa319367825c4c8bf82d33e1606a89d23a4c367f98a71da",
+    "NasihInvitation.tsx": "5747afa4e757fccd65d5b7720470ebce563f7accdfe22e8c9329c1692ca12da1",
+    "README.md": "6b3d978f809b599127ae37562db8f893c8e140f65a58d392bd7f8f9031c877d9",
+    "products.ts": "069ce001664358d7e14e4f9fd1916a6b3e7a554bbe16eb87a709e83e020d40a1",
+    "theme.css": "30ee30bc712756525eb591c4c9bba0c870c79208eefc1ac4659330058be4296e"
+  }
+}

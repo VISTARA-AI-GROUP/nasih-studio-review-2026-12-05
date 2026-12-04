@@ -1,0 +1,19 @@
+{
+  "failedRun": 46966787991,
+  "failedJob": 143769878953,
+  "artifactId": 15652367130,
+  "capturedDurationSeconds": 2.52,
+  "capturedSpeechSpanSeconds": 2.3399375,
+  "fixtureSpeechSpanSeconds": 2.33975,
+  "signalRmsRatio": 1.0013290051749322,
+  "regressionAccepted": true,
+  "silentRecordingRejected": true,
+  "clippedRecordingRejected": true,
+  "browserIntegrationPassedAt": "2026-12-02T21:38:31Z",
+  "browserDurationSeconds": 2.94,
+  "browserSpeechSpanSeconds": 2.34,
+  "browserSignalRmsRatio": 0.999,
+  "physicalMicrophoneVerified": false,
+  "liveProviderVerified": false,
+  "fix": "Compare fixture speech span and signal energy; permit Opus trimming of surrounding silence; remove stale per-run voice artifacts before the check."
+}

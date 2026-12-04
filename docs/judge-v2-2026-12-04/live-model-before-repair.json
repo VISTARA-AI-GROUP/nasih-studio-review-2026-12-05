@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-04T14:54:48.455Z",
+  "baseCommit": "fe8ed967a6d6199989463c63ad757b8ef1b20003",
+  "testedWorkingTreeChanges": [
+    "UI instructions grounded in actual draft cards"
+  ],
+  "transport": "SSE",
+  "httpStatus": 200,
+  "streamOutcome": "DEADLINE_EXCEEDED",
+  "firstTextDeltaMs": null,
+  "totalWallMs": 20055,
+  "clientRequestCount": 1,
+  "modelBillingUnknown": true,
+  "liveVoiceVerified": false
+}

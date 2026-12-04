@@ -1,0 +1,36 @@
+[
+  {
+    "command": "node scripts/verify.mjs",
+    "exitCode": 0
+  },
+  {
+    "command": "node tests/judge-v2/core.test.mjs",
+    "exitCode": 0
+  },
+  {
+    "command": "node --test tests/prototype/azure-speech.test.mjs",
+    "exitCode": 0
+  },
+  {
+    "command": "node --test tests/prototype/transcription.test.mjs",
+    "exitCode": 0
+  },
+  {
+    "command": "node tests/prototype/recovery.test.mjs",
+    "exitCode": 0
+  },
+  {
+    "command": "node tests/prototype/browser-speech.test.mjs",
+    "exitCode": 0
+  },
+  {
+    "command": "python tests/judge-v2/browser.py",
+    "exitCode": 0
+  },
+  {
+    "command": "node tests/judge-v2/core.test.mjs",
+    "exitCode": 0,
+    "caseCount": 25,
+    "note": "Final scope/intent refusal, UI guidance, explicit draft preservation, no failover after visible text, and guest matching on authoritative coordinates; all25passed."
+  }
+]

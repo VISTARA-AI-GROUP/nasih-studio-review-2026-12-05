@@ -817,7 +817,10 @@ async function main() {
       });
       assert.equal(res.intentKind, 'medical_guidance');
       assert.equal(res.executionMode, 'standard_chat');
-      assert.match(seenSys, /\[MEDICAL_HEALTH_BOUNDARY\]: true/);
+      assert.equal(seenSys, '', 'refuse before invoking any model');
+      assert.equal(res.scopeDecision?.classification, 'out_of_scope');
+      assert.equal(res.timings?.apiCallsCount, 0);
+      assert.doesNotMatch(res.reply, /123|دواء.*خذ/);
       return { intentKind: res.intentKind, executionMode: res.executionMode };
     }
   );

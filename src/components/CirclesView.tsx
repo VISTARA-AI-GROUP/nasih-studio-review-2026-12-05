@@ -578,7 +578,7 @@ export const CirclesView: React.FC<CirclesViewProps> = ({
                         {lang === 'ar' ? 'ما يستلمه' : 'Receives'}
                       </th>
                       <th className="px-4 py-3 text-end font-medium">
-                        {lang === 'ar' ? 'فرق نبو (جنيه)' : 'Nebu Diff (EGP)'}
+                        {lang === 'ar' ? 'فرق نبو' : 'Nebu difference'}
                       </th>
                       <th className="px-6 py-3 text-end font-medium">
                         {lang === 'ar' ? 'حالة الموافقة' : 'Approval'}

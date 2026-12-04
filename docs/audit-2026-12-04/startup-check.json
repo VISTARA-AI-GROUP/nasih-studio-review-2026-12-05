@@ -1,0 +1,120 @@
+{
+  "checkedAt": "2026-12-04T20:56:34.972Z",
+  "timezone": "Africa/Cairo",
+  "scope": "Read-only Windows startup and NASIH source inspection; internal unpublished diagnostic workflows only",
+  "cloudExecutionId": "71",
+  "localBridgeExecutionId": "132",
+  "cloudLink": {
+    "status": "verified",
+    "chain": [
+      "n8n Cloud",
+      "Local n8n MCP OAuth2",
+      "Authenticated local Bridge health"
+    ],
+    "cloudWorkflowId": "NETQNWNqYLabOLLa",
+    "localWorkflowId": "i58XxCU81NwmA6l9",
+    "localExecutionId": "132",
+    "bridgeVersion": "2.2.0",
+    "checks": [
+      "Authenticated HTTP200",
+      "Bridge status ok",
+      "Bridge2.2.0",
+      "Workspace read capability"
+    ],
+    "verifiedAt": "2026-12-04T20:56:34.972Z",
+    "localStartedAt": "2026-12-04T20:56:33.992Z",
+    "localStoppedAt": "2026-12-04T20:56:34.033Z",
+    "laptopRequired": true,
+    "publicBridgeExposed": false,
+    "productionPublished": false,
+    "filesChangedByCheck": false
+  },
+  "bridge": {
+    "version": "2.2.0",
+    "healthExecutionId": "124",
+    "healthHttpStatus": 200,
+    "missingAuthStatus": 401,
+    "unexpectedFieldStatus": 400,
+    "policyExecutionId": "126",
+    "autoStartAfterWindowsRestart": "not_verified"
+  },
+  "browser": {
+    "initialExecutionId": "125",
+    "initialCode": "CDP_UNREACHABLE",
+    "restoredExecutionId": "129",
+    "restoredSiteHttpStatus": 200,
+    "studioExecutionId": "130",
+    "studioTabObserved": true,
+    "studioAppId": "9bcb94f0-5f1b-4335-b533-0ff91d79da3e",
+    "isolatedInspectionSignInRequired": true,
+    "existingTabAuthentication": "not_verified_by_isolated_probe",
+    "supportedOperations": [
+      "browser.health",
+      "browser.pages.list",
+      "browser.page.inspect"
+    ],
+    "editorClickOrWriteControl": "not_available_in_current_bridge_contract"
+  },
+  "windows": {
+    "gitAuditExecutionId": "127",
+    "sourceReadExecutionId": "131",
+    "rootListExecutionId": "128",
+    "project": "hagati_mehtagati_dev",
+    "head": "df189d441844d608bf8b692e6d0933718e88166b",
+    "branch": "main",
+    "gitModifiedCount": 58,
+    "untracked": 0,
+    "zipCopiesNotGitRepositories": [
+      "hagati_mehtagati_v2",
+      "hagati_mehtagati_v2_1"
+    ],
+    "comparisonNormalization": "UTF-8 BOM, CRLF/LF and terminal newline normalized for comparison only; original Windows files untouched",
+    "sampleComparisons": [
+      {
+        "path": "package.json",
+        "normalizedSha256": "6ad3618c11bc2d941dc67591b3bbb398eb421a41f1bd3388572a288edb7dacf8",
+        "matchesMainDf189d4": true,
+        "matchesRepair8f4026e": false
+      },
+      {
+        "path": "server.ts",
+        "normalizedSha256": "16f4581150d4d212e4676d0b2daa8740638f57584fa6d66f824849c90e4946fa",
+        "matchesMainDf189d4": true,
+        "matchesRepair8f4026e": false
+      },
+      {
+        "path": "src/App.tsx",
+        "normalizedSha256": "5470f8ac44c7da90956caf8c6b83a25c53a99f92d146602f31954adc4111bf22",
+        "matchesMainDf189d4": true,
+        "matchesRepair8f4026e": false
+      }
+    ],
+    "all58FilesContentCompared": false
+  },
+  "github": {
+    "verifiedRemoteMain": "df189d441844d608bf8b692e6d0933718e88166b",
+    "verifiedRemoteRepairHead": "8f4026eaaefb848d94eede8a00e93a24c775022e",
+    "repairBranch": "repair/nasih-judge-v2-2026-12-04",
+    "draftPullRequest": "https://github.com/VISTARA-AI-GROUP/hagati-mehtagati-v2/pull/5"
+  },
+  "diagnosticWorkflows": {
+    "newLocalAuditId": "trAHrjoriExgGu4U",
+    "newLocalAuditProject": "R8bPG3wj4nGURH0x",
+    "newLocalAuditProjectType": "personal",
+    "existingBrowserAuditId": "VUJMhko4xeJigyvg",
+    "bothUnpublished": true,
+    "reusedExistingBridgeCredential": true
+  },
+  "appSourceChanged": false,
+  "windowsFilesChanged": false,
+  "productionPublished": false,
+  "credentialsExposed": false,
+  "purchases": false,
+  "outboundMessages": false,
+  "remaining": [
+    "Inspect existing Studio GitHub link and unsaved changes through the editor UI before pulling the repair branch.",
+    "Preserve existing Studio changes before synchronization.",
+    "Run acceptance against the exact repaired runtime, including maps, matching, medical scope and audible Arabic/English speech.",
+    "Provide independent cloud hosting and perform laptop-off acceptance."
+  ]
+}

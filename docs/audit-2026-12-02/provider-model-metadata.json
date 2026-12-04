@@ -1,0 +1,15 @@
+{
+  "executedAt": "2026-12-02T15:29:26.116Z",
+  "operation": "GET models metadata only",
+  "configured": true,
+  "paidGenerationCalls": 0,
+  "httpStatus": 200,
+  "modelCount": 10,
+  "ttsModelIds": [],
+  "preferredChatModelAvailable": true,
+  "transcriptionCandidatesPresent": [
+    "gemini-3.8-flash",
+    "gemini-2.5-pro",
+    "gemini-3.8-flash"
+  ]
+}

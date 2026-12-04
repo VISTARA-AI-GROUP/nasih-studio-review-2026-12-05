@@ -1,0 +1,44 @@
+{
+  "checkedAt": "2026-12-02T20:42:30Z",
+  "cloudWorkflow": {
+    "id": "NETQNWNqYLabOLLa",
+    "name": "VISTARA - Cloud to Local n8n",
+    "versionId": "bbce50a8-0970-4b7b-bb3e-d9316b505ce6",
+    "url": "https://hossamn67.app.n8n.cloud/workflow/NETQNWNqYLabOLLa",
+    "active": false,
+    "nodes": 4,
+    "validationWarnings": []
+  },
+  "independentLocalVerification": {
+    "diagnosticsExecution": "116",
+    "healthExecution": "117",
+    "bridgeVersion": "2.2.0",
+    "normalOperationsStatus": 200,
+    "missingAuthStatus": 401,
+    "extraFieldStatus": 400
+  },
+  "cloudVerification": {
+    "execution": "36",
+    "discovery": "success",
+    "resourceAndScopesCheck": "success",
+    "mcpAuthenticatedCall": "failed",
+    "error": "Authentication failed; no MCP OAuth2 account configured",
+    "initialUnauthenticatedMcpProbeStatus": 401
+  },
+  "credentialTypeRequired": "mcpOAuth2Api",
+  "requestedScopes": [
+    "workflow:read",
+    "workflow:write",
+    "workflow:execute",
+    "execution:read",
+    "project:read"
+  ],
+  "resourceUrl": "https://preorder-copier-unraveled.ngrok-free.dev/mcp-server/http",
+  "ownerAccountGrantPending": true,
+  "secretsCopied": false,
+  "bridgeExposedPublicly": false,
+  "publicWorkflowPublished": false,
+  "fullLaptopOffAcceptance": false,
+  "toolDiscoveryAfterOAuthPending": true,
+  "rollback": "docs/integrations/cloud-antigravity-before-oauth.json"
+}

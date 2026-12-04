@@ -50,11 +50,14 @@ import {
   runNasihChat,
   runNasihChatStream,
   runNasihTranscribe,
-  runNasihTTS,
   validateAndNormalizeAudioInput,
   validateKhabeerConnection,
   verifyProviderSearchCapabilities,
 } from './server/nasih.ts';
+import { runNasihSpeech, isNasihSpeechConfigured } from './server/nasihSpeech.ts';
+import { AzureSpeechError, isAzureSpeechConfigured } from './server/config/azureSpeech.ts';
+import { readOwnAudit, recordAudit } from './server/auditLog.ts';
+import { publicSnapshot } from './server/publicSnapshot.ts';
 import {
   checkNasihRateLimit,
   type NasihRateLimitOperation,
@@ -80,7 +83,7 @@ import {
   runDailyValuationRefreshNow,
   startDailyValuationScheduler,
 } from './server/valuationService.ts';
-import { createTraceId, logSafeNasihOutcome, logSafeServerError, type SafeErrorLogEntry } from './server/security.ts';
+import { createTraceId, logSafeServerError } from './server/security.ts';
 import { hasValidSystemOperatorToken, requireSystemOperator } from './server/systemOperator.ts';
 import {
   getEffectivePermissions,
@@ -93,10 +96,53 @@ import type { AccessTier, ServerAccountSession, UserRole, ValuationSpecInput } f
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const SERVER_STARTED_AT = Date.now();
+function browserMapsKey(): string | null {
+  // Browser Maps keys are public, HTTP-referrer-restricted keys; never return server Places or speech keys.
+  const key = (process.env.GOOGLE_MAPS_BROWSER_KEY || process.env.VITE_GOOGLE_MAPS_API_KEY || '').trim();
+  return /^AIza[A-Za-z0-9_-]{20,80}$/.test(key) ? key : null;
+}
+function runtimeCapabilities() {
+  return {
+    ttsConfigured: isNasihSpeechConfigured(),
+    mapsConfigured: Boolean(browserMapsKey()),
+    modelConfigured: Boolean(process.env.KHABEER_API_KEY || process.env.GEMINI_API_KEY),
+    placesConfigured: Boolean(process.env.GOOGLE_MAPS_SERVER_API_KEY),
+    demoEnabled: process.env.DEMO_MODE_ENABLED === '1',
+  };
+}
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
+  app.use((req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    // Modern browsers use the exact CSP ancestor allowlist; legacy browsers retain same-origin protection.
+    res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob: https://maps.googleapis.com https://maps.gstatic.com https://*.googleusercontent.com; font-src 'self' data: https://fonts.gstatic.com; media-src 'self' blob: data:; connect-src 'self' https://maps.googleapis.com https://maps.gstatic.com; frame-ancestors 'self' https://aistudio.google.com; object-src 'none'; base-uri 'self'");
+    if (req.secure || req.get('x-forwarded-proto') === 'https') res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+    next();
+  });
   app.use(express.json({ limit: '25mb' }));
+  app.use((req, res, next) => {
+    if (!req.path.startsWith('/api/') || !['POST','PUT','PATCH','DELETE'].includes(req.method)) { next(); return; }
+    const originalJson = res.json.bind(res);
+    res.json = ((body: any) => {
+      if (body?.session?.accountId) res.locals.auditAccountId = body.session.accountId;
+      res.locals.auditResource = String(body?.listingId || body?.run?.id || body?.listing?.id || '');
+      res.locals.auditResourceVersion = Number(body?.listing?.version || body?.run?.runVersion || 0);
+      return originalJson(body);
+    }) as typeof res.json;
+    res.once('finish', () => {
+      if (res.statusCode < 200 || res.statusCode >= 300 || req.path.startsWith('/api/nasih/')) return;
+      const { token } = extractSessionToken(req);
+      const session = token ? getSessionByToken(token) : null;
+      recordAudit(res.locals.auditAccountId || session?.accountId || 'guest', 'state_change', {
+        method: req.method, route: String(req.route?.path || req.path), status: res.statusCode, resourceId: res.locals.auditResource || '', resourceVersion: res.locals.auditResourceVersion || 0,
+      });
+    });
+    next();
+  });
 
   // F10: Always return structured JSON (never Express HTML error pages) for body-parser errors on /api/*
   app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -339,11 +385,9 @@ async function startServer() {
       service: 'hagati-mehtagati',
       mode: isProd ? 'production-prototype' : 'development-prototype',
       storage: 'persistent-json-file',
+      ...runtimeCapabilities(),
       uptimeSec: Math.floor((Date.now() - SERVER_STARTED_AT) / 1000),
       timestamp: new Date().toISOString(),
-      modelConfigured: Boolean(process.env.KHABEER_API_KEY || process.env.GEMINI_API_KEY),
-      ttsConfigured: Boolean(process.env.KHABEER_API_KEY || process.env.GEMINI_API_KEY),
-      mapsConfigured: Boolean(process.env.VITE_GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_SERVER_API_KEY || process.env.PLACES_API_KEY || process.env.GOOGLE_PLACES_API_KEY),
     });
   };
 
@@ -361,19 +405,21 @@ async function startServer() {
 
     res.status(isReady ? 200 : 503).json({
       status: isReady ? 'ready' : 'not_ready',
-      release: 'NASIH-PUBLICATION-FIX-2026-12-02',
+      release: 'NASIH-JUDGE-V2-2026-12-04',
       checks: {
         persistentStore: persistentStoreReady,
         clientBundle: clientBundleReady,
         aiProviderConfigured: Boolean(process.env.KHABEER_API_KEY || process.env.GEMINI_API_KEY),
-        ttsConfigured: Boolean(process.env.KHABEER_API_KEY || process.env.GEMINI_API_KEY),
-        mapsConfigured: Boolean(process.env.VITE_GOOGLE_MAPS_API_KEY || process.env.GOOGLE_MAPS_SERVER_API_KEY || process.env.PLACES_API_KEY || process.env.GOOGLE_PLACES_API_KEY),
       },
       timestamp: new Date().toISOString(),
     });
   };
 
   app.get('/api/health', handleHealth);
+  app.get('/api/runtime-config', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ...runtimeCapabilities(), browserMapsKey: browserMapsKey() });
+  });
   app.get('/healthz', handleHealth);
   app.get('/api/ready', handleReady);
   app.get('/readyz', handleReady);
@@ -691,6 +737,10 @@ async function startServer() {
   // Section 10: Isolated Championship Demonstration Mode Control Endpoint
   // Strictly isolated: ONLY operates on demo sessions (isDemoAccount: true), NEVER upgrades real accounts or grants production privileges.
   app.post('/api/demo/switch-state', (req, res) => {
+    if (process.env.DEMO_MODE_ENABLED !== '1') {
+      res.status(403).json({ error: 'وضع المحاكاة غير مفعّل / Simulation mode is disabled.', code: 'DEMO_DISABLED' });
+      return;
+    }
     if (!verifyMutationCsrf(req, extractSessionToken(req).viaBearer)) {
       res.status(403).json({
         error: 'تم رفض الطلب لأسباب أمنية / Forbidden: invalid request origin.',
@@ -846,206 +896,14 @@ async function startServer() {
     return undefined;
   };
 
-  const mapNasihErrorToHttpResponse = (
-    err: unknown,
-    isEn: boolean,
-    logged: SafeErrorLogEntry,
-    operation: 'chat' | 'transcribe' = 'chat'
-  ): { httpStatus: number; code: string; message: string; retryAfterSec?: number } => {
-    const retryAfterSec = extractSafeRetryAfterSeconds(err);
-    const errCode = err && typeof err === 'object' ? String((err as { code?: unknown }).code ?? '') : '';
-
-    if (errCode === 'MISSING_API_KEY' || logged.errorCode === 'MISSING_API_KEY') {
-      return {
-        httpStatus: 503,
-        code: 'MISSING_API_KEY',
-        message: isEn
-          ? 'AI provider API key is missing on the server. Please configure KHABEER_API_KEY in Settings > Secrets.'
-          : 'مفتاح مزود الذكاء الاصطناعي غير مضبوط على الخادم حالياً. يرجى ضبط KHABEER_API_KEY من Settings > Secrets.',
-      };
-    }
-
-    if (logged.category === 'payload_too_large') {
-      return {
-        httpStatus: 413,
-        code: 'PAYLOAD_TOO_LARGE',
-        message:
-          operation === 'transcribe'
-            ? isEn
-              ? 'Voice clip is too long. Please keep voice messages under 60 seconds.'
-              : 'المقطع الصوتي طويل جداً. يرجى إبقاء التسجيل أقل من 60 ثانية.'
-            : isEn
-              ? 'The attached image is too large to process. Please try a smaller photo.'
-              : 'حجم الصورة المرفقة كبير جداً للمعالجة. يرجى تجربة صورة أصغر.',
-      };
-    }
-
-    if (logged.category === 'invalid_input') {
-      return {
-        httpStatus: 400,
-        code: operation === 'transcribe' ? 'UNSUPPORTED_AUDIO_FORMAT' : 'INVALID_INPUT',
-        message:
-          operation === 'transcribe'
-            ? isEn
-              ? 'Unsupported or invalid audio format.'
-              : 'صيغة المقطع الصوتي غير مدعومة أو غير صالحة.'
-            : isEn
-              ? 'Could not process the attached image or message format. Please check and retry.'
-              : 'تعذر قراءة صيغة الصورة أو الرسالة المرفقة. يرجى المراجعة والمحاولة مرة أخرى.',
-      };
-    }
-
-    if (logged.category === 'quota_exceeded' || logged.category === 'rate_limited') {
-      return {
-        httpStatus: 429,
-        code: logged.category === 'quota_exceeded' ? 'PROVIDER_QUOTA_EXCEEDED' : 'PROVIDER_RATE_LIMITED',
-        retryAfterSec,
-        message: isEn
-          ? 'AI provider quota or rate limit was temporarily reached (429). Please wait briefly before tapping Retry.'
-          : 'تم بلوغ حد أو حصة مزود الذكاء الاصطناعي مؤقتاً (429). يرجى الانتظار قليلاً ثم الضغط على «إعادة المحاولة».',
-      };
-    }
-
-    if (logged.httpStatus === 401 || errCode === 'PROVIDER_UNAUTHORIZED' || logged.errorCode === 'PROVIDER_UNAUTHORIZED') {
-      return {
-        httpStatus: 401,
-        code: 'PROVIDER_UNAUTHORIZED',
-        message: isEn
-          ? 'AI provider rejected authentication credentials (401). Please check Settings > Secrets.'
-          : 'رفض مزود الذكاء الاصطناعي بيانات التحقق (401). يرجى مراجعة المفتاح في Settings > Secrets.',
-      };
-    }
-
-    if (logged.httpStatus === 403 || errCode === 'PROVIDER_FORBIDDEN' || logged.errorCode === 'PROVIDER_FORBIDDEN') {
-      return {
-        httpStatus: 403,
-        code: 'PROVIDER_FORBIDDEN',
-        message: isEn
-          ? 'Access denied by the AI provider (403). Please verify API key permissions or model access.'
-          : 'ممنوع الوصول لدى مزود الذكاء الاصطناعي (403). يرجى التحقق من صلاحيات المفتاح أو النموذج.',
-      };
-    }
-
-    if (logged.category === 'auth_config') {
-      return {
-        httpStatus: 503,
-        code: logged.errorCode || 'AUTH_CONFIG_ERROR',
-        message: isEn
-          ? 'AI service API key is missing or invalid on the server. Please check Settings > Secrets.'
-          : 'مفتاح خدمة الذكاء الاصطناعي غير مضبوط أو غير صالح على الخادم. يرجى مراجعة Settings > Secrets.',
-      };
-    }
-
-    if (
-      logged.category === 'not_found' ||
-      logged.httpStatus === 404 ||
-      errCode === 'PROVIDER_NOT_FOUND' ||
-      logged.errorCode === 'PROVIDER_NOT_FOUND'
-    ) {
-      return {
-        httpStatus: 404,
-        code: 'PROVIDER_NOT_FOUND',
-        message: isEn
-          ? 'The requested AI model or provider endpoint was not found (404). Please try again shortly.'
-          : 'النموذج أو مسار الخدمة المطلوب غير موجود لدى المزود (404). يرجى المحاولة بعد قليل.',
-      };
-    }
-
-    if (logged.category === 'timeout') {
-      return {
-        httpStatus: 504,
-        code: 'DEADLINE_EXCEEDED',
-        message:
-          operation === 'transcribe'
-            ? isEn
-              ? 'Voice transcription timed out. Please tap Retry or record a shorter clip.'
-              : 'انتهت مهلة تحويل الصوت إلى نص. يرجى المحاولة مجدداً أو إرسال تسجيل أقصر.'
-            : isEn
-              ? 'The AI service took too long to respond and timed out. Please tap Retry.'
-              : 'انتهت مهلة انتظار رد الخدمة الذكية. يرجى الضغط على «إعادة المحاولة».',
-      };
-    }
-
-    if (logged.category === 'network_error') {
-      return {
-        httpStatus: 502,
-        code: 'UPSTREAM_NETWORK_ERROR',
-        message: isEn
-          ? 'Could not reach the AI provider due to a network or gateway error. Please tap Retry.'
-          : 'تعذر الاتصال بمزود الذكاء الاصطناعي بسبب عطل شبكة مؤقت. يرجى الضغط على «إعادة المحاولة».',
-      };
-    }
-
-    if (logged.category === 'empty_model_reply') {
-      return {
-        httpStatus: 502,
-        code: 'EMPTY_MODEL_REPLY',
-        message:
-          operation === 'transcribe'
-            ? isEn
-              ? 'No clear speech could be extracted from the audio clip. Please try speaking closer to the microphone.'
-              : 'لم يتم استخراج كلام واضح من المقطع الصوتي. يرجى التحدث قرب الميكروفون.'
-            : isEn
-              ? 'Nasih returned an empty reply. Please tap Retry.'
-              : 'أعاد ناصح رداً فارغاً. يرجى الضغط على «إعادة المحاولة».',
-      };
-    }
-
-    if (logged.category === 'service_unavailable') {
-      return {
-        httpStatus: 503,
-        code: 'PROVIDER_UNAVAILABLE',
-        message:
-          operation === 'transcribe'
-            ? isEn
-              ? 'Voice transcription service is temporarily unavailable (503). Please retry shortly.'
-              : 'خدمة تحويل الصوت غير متاحة مؤقتاً (503). يرجى المحاولة بعد لحظات.'
-            : isEn
-              ? 'The AI service is temporarily unavailable (503). Please tap Retry in a moment.'
-              : 'خدمة الذكاء الاصطناعي غير متاحة مؤقتاً (503). يرجى الضغط على «إعادة المحاولة» بعد لحظات.',
-      };
-    }
-
-    if (logged.category === 'upstream_provider_error') {
-      const upstreamStatus =
-        logged.httpStatus && logged.httpStatus >= 500 && logged.httpStatus < 600
-          ? logged.httpStatus
-          : 502;
-      return {
-        httpStatus: upstreamStatus,
-        code: logged.errorCode || 'UPSTREAM_PROVIDER_ERROR',
-        message:
-          operation === 'transcribe'
-            ? isEn
-              ? `Voice transcription provider returned an upstream error (${upstreamStatus}). Please tap Retry.`
-              : `أعاد مزود تحويل الصوت خطأ مؤقتاً (${upstreamStatus}). يرجى إعادة المحاولة.`
-            : isEn
-              ? `The AI provider returned a temporary server error (${upstreamStatus}). Please tap Retry.`
-              : `أعاد مزود الذكاء الاصطناعي خطأ خادم مؤقتاً (${upstreamStatus}). يرجى الضغط على «إعادة المحاولة».`,
-      };
-    }
-
-    return {
-      httpStatus: 500,
-      code: logged.errorCode || (operation === 'transcribe' ? 'TRANSCRIBE_FAILED' : 'NASIH_CHAT_FAILED'),
-      message:
-        operation === 'transcribe'
-          ? isEn
-            ? 'Failed to transcribe voice message right now. Please tap Retry.'
-            : 'تعذر تحويل المقطع الصوتي حالياً. يرجى المحاولة مرة أخرى.'
-          : isEn
-            ? 'Could not complete your request with Nasih right now. Please tap Retry.'
-            : 'تعذر إتمام الطلب مع ناصح حالياً. يرجى الضغط على «إعادة المحاولة».',
-    };
-  };
-
   const enforceNasihRateLimit = (
     req: express.Request,
     res: express.Response,
     callerSession: ServerAccountSession | null,
     operation: NasihRateLimitOperation,
     imageCount = 0,
-    isEn = false
+    isEn = false,
+    speechCharacters?: number
   ): boolean => {
     const perms = getEffectivePermissions(callerSession);
     const ip = getNasihClientIp(req);
@@ -1056,7 +914,7 @@ async function startServer() {
       tier: perms.effectiveTier,
       verificationStatus: perms.verificationStatus,
       operation,
-      imageCount,
+      imageCount, speechCharacters,
     });
     if (!decision.allowed) {
       res.setHeader('Retry-After', String(decision.retryAfterSec));
@@ -1113,14 +971,14 @@ async function startServer() {
             runtimeProvider: cached.activeRouting.localPlaces?.configured ? 'google_places_new' : 'none',
           },
           localPlaces: { configured: Boolean(cached.activeRouting.localPlaces?.configured) },
-          tts: { configured: cached.activeRouting.tts.provider !== 'none' },
+          tts: { configured: runtimeCapabilities().ttsConfigured },
           transcribe: { configured: cached.activeRouting.transcribe.provider !== 'none' },
         },
       });
       return;
     }
 
-    const result = await validateKhabeerConnection();
+    const result = { ...await validateKhabeerConnection(), azureEgyptianSpeech: { configured: isAzureSpeechConfigured(), locale: 'ar-EG' } };
     if (String(req.query.verifySearch || '') === '1') {
       const searchVerification = await verifyProviderSearchCapabilities(String(req.query.refresh || '') === '1');
       result.searchVerification = searchVerification;
@@ -1151,8 +1009,31 @@ async function startServer() {
     if (!session) {
       ensureGuestSid(req, res);
     }
+    const snapshot = publicSnapshot(getScopedPlatformSnapshot(session), session);
+    res.setHeader('Cache-Control', 'private, max-age=10');
+    res.setHeader('Vary', 'Cookie, Authorization');
+    res.json(snapshot);
+  });
+  app.get('/api/listings/:id', (req, res) => {
+    const { token } = extractSessionToken(req);
+    const session = token ? getSessionByToken(token) : null;
+    const item = publicSnapshot(getScopedPlatformSnapshot(session), session).listings.find(value => value.id === req.params.id);
+    res.setHeader('Cache-Control', 'private, max-age=10');
+    res.setHeader('Vary', 'Cookie, Authorization');
+    if (!item) { res.status(404).json({ error: 'الإعلان غير موجود / Listing not found.', code: 'LISTING_NOT_FOUND' }); return; }
+    res.json({ listing: item });
+  });
+  app.get('/api/audit', (req, res) => {
+    const { token } = extractSessionToken(req);
+    const session = token ? getSessionByToken(token) : null;
+    if (!session) { res.status(401).json({ error: 'تسجيل الدخول مطلوب / Sign in required.', code: 'SESSION_REQUIRED' }); return; }
     res.setHeader('Cache-Control', 'no-store');
-    res.json(getScopedPlatformSnapshot(session));
+    res.json({ entries: readOwnAudit(session.accountId) });
+  });
+  app.post('/api/audit', (req, res) => {
+    const { token } = extractSessionToken(req);
+    const session = token ? getSessionByToken(token) : null;
+    res.status(session ? 403 : 401).json({ error: 'السجل يكتبه الخادم فقط / Audit entries are server-written only.', code: session ? 'AUDIT_READ_ONLY' : 'SESSION_REQUIRED' });
   });
 
   const requirePermission = (
@@ -2374,8 +2255,6 @@ async function startServer() {
         res.json({
           ...dedup.response,
           deduplicated: true,
-          traceId: dedup.response.traceId || traceId,
-          requestId: requestId ?? dedup.response.requestId,
         });
         return;
       }
@@ -2429,7 +2308,6 @@ async function startServer() {
             error: isEn ? 'Request cancelled by client.' : 'تم إلغاء الطلب من جهة العميل.',
             code: 'CLIENT_ABORTED',
             traceId,
-            requestId: requestId ?? undefined,
           });
         } else if (!res.writableEnded) {
           res.end();
@@ -2437,31 +2315,12 @@ async function startServer() {
         return;
       }
 
-      const finalPayload = {
-        ...result,
-        traceId,
-        requestId: requestId ?? undefined,
-      };
-      completeNasihRequest(dedupKey, finalPayload);
+      completeNasihRequest(dedupKey, result);
       dedupKey = null;
-      logSafeNasihOutcome({
-        route: '/api/nasih/chat',
-        operation: 'nasih_chat',
-        outcome: 'ok',
-        httpStatus: 200,
-        traceId,
-        requestId,
-        provider: result.providerUsed,
-        model: result.modelUsed,
-        stageTimings: result.timings,
-      });
-      res.json(finalPayload);
+      res.json(result);
     } catch (err) {
       releaseNasihRequest(dedupKey);
       dedupKey = null;
-      const bodyObj = (req.body ?? {}) as Record<string, unknown>;
-      const reqIdSafe = normalizeNasihRequestId(bodyObj.requestId ?? req.headers['x-nasih-request-id']);
-      const isEn = bodyObj.lang === 'en';
 
       const isAborted =
         ac.signal.aborted ||
@@ -2471,15 +2330,15 @@ async function startServer() {
       if (isAborted) {
         logSafeServerError(
           'warn',
-          { route: '/api/nasih/chat', operation: 'nasih_client_aborted', traceId, requestId: reqIdSafe ?? undefined },
+          { route: '/api/nasih/chat', operation: 'nasih_client_aborted', traceId },
           err
         );
         if (!res.headersSent) {
+          const isEn = req.body?.lang === 'en';
           res.status(499).json({
             error: isEn ? 'Request cancelled by client.' : 'تم إلغاء الطلب من جهة العميل.',
             code: 'CLIENT_ABORTED',
             traceId,
-            requestId: reqIdSafe ?? undefined,
           });
         } else if (!res.writableEnded) {
           res.end();
@@ -2489,20 +2348,60 @@ async function startServer() {
 
       const logged = logSafeServerError(
         'error',
-        { route: '/api/nasih/chat', operation: 'nasih_chat', traceId, requestId: reqIdSafe ?? undefined },
+        { route: '/api/nasih/chat', operation: 'nasih_chat', traceId },
         err
       );
-      const mapped = mapNasihErrorToHttpResponse(err, isEn, logged, 'chat');
-      if (mapped.retryAfterSec) {
-        res.setHeader('Retry-After', String(mapped.retryAfterSec));
+      const isEn = req.body?.lang === 'en';
+      const retryAfterSec = extractSafeRetryAfterSeconds(err);
+      let httpStatus = 500;
+      let msg = isEn
+        ? 'Could not complete your request with Nasih right now. Please try again shortly.'
+        : 'تعذر إتمام الطلب مع ناصح حالياً. يرجى المحاولة مرة أخرى بعد قليل.';
+
+      if (logged.category === 'payload_too_large') {
+        httpStatus = 413;
+        msg = isEn
+          ? 'The attached image is too large to process. Please try a smaller photo.'
+          : 'حجم الصورة المرفقة كبير جداً للمعالجة. يرجى تجربة صورة أصغر.';
+      } else if (logged.category === 'invalid_input') {
+        httpStatus = 400;
+        msg = isEn
+          ? 'Could not process the attached image or message format. Please try another photo.'
+          : 'تعذر قراءة صيغة الصورة أو الرسالة المرفقة. يرجى تجربة صورة أخرى.';
+      } else if (logged.category === 'quota_exceeded' || logged.category === 'rate_limited') {
+        httpStatus = 429;
+        if (retryAfterSec) {
+          res.setHeader('Retry-After', String(retryAfterSec));
+        }
+        msg = isEn
+          ? 'Free-tier AI quota is temporarily reached. Please retry shortly or select a billing-enabled API key in Settings > Secrets for higher quota.'
+          : 'تم الوصول للحد المجاني لخدمة الذكاء الاصطناعي حالياً. يرجى المحاولة بعد قليل، أو اختيار مفتاح API مفعّل للفوترة من Settings > Secrets لزيادة الحصة.';
+      } else if (logged.category === 'auth_config') {
+        httpStatus = 503;
+        msg = isEn
+          ? 'AI service API key is missing or invalid. Please check your key in Settings > Secrets.'
+          : 'مفتاح خدمة الذكاء الاصطناعي غير مضبوط أو غير صالح. يرجى مراجعة المفتاح في Settings > Secrets.';
+      } else if (logged.category === 'service_unavailable') {
+        httpStatus = 503;
+        msg = isEn
+          ? 'The AI service is experiencing a brief spike in demand. Please tap Retry in a moment.'
+          : 'تشهد خدمة الذكاء الاصطناعي ضغطاً مؤقتاً الآن. يرجى الضغط على «إعادة المحاولة» بعد لحظات.';
+      } else if (logged.category === 'timeout') {
+        httpStatus = 504;
+        msg = isEn
+          ? 'The AI service took too long to respond. Please tap Retry.'
+          : 'استغرق رد الخدمة الذكية وقتاً أطول من المعتاد. يرجى الضغط على «إعادة المحاولة».';
+      } else if (logged.category === 'empty_model_reply') {
+        httpStatus = 502;
+        msg = isEn
+          ? 'Nasih returned an empty reply. Please tap Retry.'
+          : 'أعاد ناصح رداً فارغاً. يرجى الضغط على «إعادة المحاولة».';
       }
 
-      res.status(mapped.httpStatus).json({
-        error: mapped.message,
-        code: mapped.code,
+      res.status(httpStatus).json({
+        error: msg,
         traceId: logged.traceId,
-        requestId: reqIdSafe ?? undefined,
-        retryAfterSec: mapped.retryAfterSec,
+        retryAfterSec,
       });
     }
   });
@@ -2622,12 +2521,6 @@ async function startServer() {
       res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
     };
 
-    const heartbeatTimer = setInterval(() => {
-      if (!closed && !res.writableEnded) {
-        res.write(': keepalive\n\n');
-      }
-    }, 10_000);
-
     try {
       const simulateSearchFailure =
         !isProd && String(req.headers['x-nasih-simulate-search-failure'] || '') === '1';
@@ -2654,33 +2547,12 @@ async function startServer() {
           simulatePlacesStatus,
         },
         {
-          onMeta: (payload) =>
-            emitSse('meta', {
-              ...payload,
-              traceId,
-              requestId: requestId ?? undefined,
-            }),
+          onMeta: (payload) => emitSse('meta', payload),
           onPlaces: (payload) => emitSse('places', payload),
           onDelta: (textChunk) => emitSse('delta', { textChunk }),
           onDone: (finalPayload) => {
-            const donePayload = {
-              ...finalPayload,
-              traceId,
-              requestId: requestId ?? undefined,
-            };
-            completeNasihRequest(dedupKey, donePayload);
-            emitSse('done', donePayload);
-            logSafeNasihOutcome({
-              route: '/api/nasih/chat/stream',
-              operation: 'nasih_chat_stream',
-              outcome: 'ok',
-              httpStatus: 200,
-              traceId,
-              requestId,
-              provider: finalPayload.providerUsed,
-              model: finalPayload.modelUsed,
-              stageTimings: finalPayload.timings,
-            });
+            completeNasihRequest(dedupKey, finalPayload);
+            emitSse('done', finalPayload);
           },
         }
       );
@@ -2705,12 +2577,7 @@ async function startServer() {
       if (isAborted) {
         logSafeServerError(
           'warn',
-          {
-            route: '/api/nasih/chat/stream',
-            operation: 'nasih_client_aborted',
-            traceId,
-            requestId: requestId ?? undefined,
-          },
+          { route: '/api/nasih/chat/stream', operation: 'nasih_client_aborted', traceId },
           err
         );
         if (!res.writableEnded) res.end();
@@ -2719,191 +2586,201 @@ async function startServer() {
 
       const logged = logSafeServerError(
         'error',
-        {
-          route: '/api/nasih/chat/stream',
-          operation: 'nasih_chat_stream',
-          traceId,
-          requestId: requestId ?? undefined,
-        },
+        { route: '/api/nasih/chat/stream', operation: 'nasih_chat_stream', traceId },
         err
       );
-      const mapped = mapNasihErrorToHttpResponse(err, isEn, logged, 'chat');
+      const retryAfterSec = extractSafeRetryAfterSeconds(err);
+      let httpStatus = 500;
+      let errMsg = isEn
+        ? 'Could not complete your request with Nasih right now. Please tap Retry.'
+        : 'تعذر إتمام الطلب مع ناصح حالياً. يرجى الضغط على «إعادة المحاولة».';
+
+      if (logged.category === 'quota_exceeded' || logged.category === 'rate_limited') {
+        httpStatus = 429;
+        errMsg = isEn
+          ? 'Free-tier AI quota is temporarily reached. Please wait briefly before retrying.'
+          : 'تم الوصول للحد المجاني لخدمة الذكاء الاصطناعي حالياً. يرجى الانتظار قليلاً قبل إعادة المحاولة.';
+      } else if (logged.category === 'timeout') {
+        httpStatus = 504;
+        errMsg = isEn
+          ? 'The AI service took too long to respond. Please tap Retry.'
+          : 'استغرق رد الخدمة الذكية وقتاً أطول من المعتاد. يرجى الضغط على «إعادة المحاولة».';
+      } else if (logged.category === 'auth_config') {
+        httpStatus = 503;
+        errMsg = isEn
+          ? 'AI service API key is missing or invalid.'
+          : 'مفتاح خدمة الذكاء الاصطناعي غير مضبوط أو غير صالح.';
+      } else if (logged.category === 'service_unavailable') {
+        httpStatus = 503;
+        errMsg = isEn
+          ? 'The AI service is temporarily busy. Please tap Retry in a moment.'
+          : 'تشهد خدمة الذكاء الاصطناعي ضغطاً مؤقتاً الآن. يرجى الضغط على «إعادة المحاولة» بعد لحظات.';
+      }
 
       emitSse('error', {
-        error: mapped.message,
+        error: errMsg,
         traceId: logged.traceId,
-        requestId: requestId ?? undefined,
-        status: mapped.httpStatus,
-        code: mapped.code,
-        retryAfterSec: mapped.retryAfterSec,
+        status: httpStatus,
+        code: logged.errorCode || logged.category.toUpperCase(),
+        retryAfterSec,
       });
       if (!res.writableEnded) res.end();
-    } finally {
-      clearInterval(heartbeatTimer);
     }
   });
 
-  // Nasih Warm Male TTS (Gemini TTS with client Web Speech API fallback)
-  app.post('/api/nasih/tts', async (req, res) => {
+  // Existing JSON audio contract plus a binary MP3 endpoint for Egyptian Azure speech.
+  app.post(['/api/nasih/tts', '/api/nasih/tts.mp3'], async (req, res) => {
     const traceId = createTraceId();
-    const bodyObj = (req.body ?? {}) as Record<string, unknown>;
-    const requestId = normalizeNasihRequestId(bodyObj.requestId ?? req.headers['x-nasih-request-id']);
+    const speechAbort = new AbortController();
+    const onDisconnect = () => { if (!res.writableEnded) speechAbort.abort(); };
+    res.once('close', onDisconnect);
+    res.setHeader('Cache-Control', 'no-store');
     try {
-      const { text, lang } = bodyObj;
+      const { text, lang } = req.body ?? {};
       const isEn = lang === 'en';
       if (!text || typeof text !== 'string' || !text.trim()) {
-        res.status(400).json({
-          error: isEn ? 'Text is required for speech generation.' : 'النص مطلوب لتحويله إلى صوت.',
-          code: 'MISSING_TEXT',
-          traceId,
-          requestId: requestId ?? undefined,
-        });
+        res.status(400).json({ error: 'Text is required for speech generation.' });
         return;
       }
       const { token } = extractSessionToken(req);
       const callerSession = token ? getSessionByToken(token) : null;
-      if (!enforceNasihRateLimit(req, res, callerSession, 'tts', 0, isEn)) {
+      if (!enforceNasihRateLimit(req, res, callerSession, 'tts', 0, isEn, text.length)) {
         return;
       }
-      const audioBase64 = await runNasihTTS(text, isEn ? 'en' : 'ar');
-      if (!audioBase64) {
-        res.json({
-          audioBase64: null,
-          fallbackToBrowserSpeech: true,
-          useBrowserSpeech: true,
-          code: 'TTS_PROVIDER_UNCONFIGURED',
-          traceId,
-          requestId: requestId ?? undefined,
+      if (text.length > 4_000) {
+        res.status(400).json({ error: 'Speech text must be at most 4000 characters.', code: 'AZURE_SPEECH_TEXT_TOO_LONG' });
+        return;
+      }
+      if (req.path.endsWith('.mp3')) {
+        const selected = await runNasihSpeech(text, isEn ? 'en' : 'ar', speechAbort.signal);
+        if (selected.mimeType !== 'audio/mpeg') { res.status(406).json({ code: 'SPEECH_FORMAT_UNAVAILABLE', error: isEn ? 'This provider returns WAV; use the JSON speech endpoint.' : 'المزود الحالي يرجع WAV؛ استخدم مسار الصوت JSON.' }); return; }
+        const mp3 = Buffer.from(selected.audioBase64, 'base64');
+        if (res.destroyed) return;
+        res.setHeader('Content-Type', 'audio/mpeg');
+        res.setHeader('Content-Disposition', 'inline; filename="nasih.mp3"');
+        res.send(mp3);
+        return;
+      }
+      const speechStarted = Date.now();
+      const audio = await runNasihSpeech(text, isEn ? 'en' : 'ar', speechAbort.signal);
+      recordAudit(callerSession?.accountId || 'guest', 'speech_completed', { characters: text.length, durationMs: Date.now() - speechStarted, lang: isEn ? 'en' : 'ar', provider: 'provider' in audio ? audio.provider || 'configured' : 'gemini', billedCostKnown: false });
+      if (!res.destroyed) res.json(audio);
+    } catch (err) {
+      if (res.destroyed) return;
+      const logged = logSafeServerError(
+        'warn',
+        { route: '/api/nasih/tts', operation: 'nasih_tts', traceId },
+        err
+      );
+      const isEn = req.body?.lang === 'en';
+      if (err instanceof AzureSpeechError) {
+        if (err.retryAfterSec) res.setHeader('Retry-After', String(err.retryAfterSec));
+        res.status(err.status).json({
+          error: isEn ? 'Voice is temporarily unavailable. Your text is still available.' : 'الصوت غير متاح حاليًا. النص موجود وتقدر تقرأه أو تعيد المحاولة.',
+          code: err.code, retryAfterSec: err.retryAfterSec, fallbackToBrowserSpeech: true, traceId: logged.traceId,
         });
         return;
       }
-      res.json({ audioBase64, mimeType: 'audio/wav', traceId, requestId: requestId ?? undefined });
-    } catch (err) {
-      const logged = logSafeServerError(
-        'warn',
-        { route: '/api/nasih/tts', operation: 'nasih_tts', traceId, requestId: requestId ?? undefined },
-        err
-      );
-      const isEn = bodyObj.lang === 'en';
       const isQuota =
         logged.category === 'quota_exceeded' || logged.category === 'rate_limited';
 
       if (isQuota) {
         res.status(429).json({
           error: isEn
-            ? 'Primary voice quota reached; switching to device voice.'
-            : 'تم الوصول للحد اليومي للصوت الأساسي؛ جارٍ التشغيل بصوت الجهاز.',
+            ? 'Voice quota reached. Text is preserved; device voice is optional.'
+            : 'رصيد الصوت غير متاح. النص محفوظ؛ صوت الجهاز اختياري.',
           fallbackToBrowserSpeech: true,
           traceId: logged.traceId,
-          requestId: requestId ?? undefined,
         });
         return;
       }
 
       res.status(logged.httpStatus && logged.httpStatus >= 400 && logged.httpStatus < 600 ? logged.httpStatus : 500).json({
         error: isEn
-          ? 'Primary voice is temporarily unavailable; switching to device voice.'
-          : 'تعذر توليد الصوت الأساسي مؤقتاً؛ جارٍ التشغيل بصوت الجهاز.',
+          ? 'Voice is unavailable. Text is preserved; device voice is optional.'
+          : 'الصوت غير متاح مؤقتًا. النص محفوظ؛ صوت الجهاز اختياري.',
         fallbackToBrowserSpeech: true,
         traceId: logged.traceId,
-        requestId: requestId ?? undefined,
       });
+    } finally {
+      res.off('close', onDisconnect);
     }
   });
 
   // Nasih Voice Transcription (Gemini Transcribe)
   app.post('/api/nasih/transcribe', async (req, res) => {
     const traceId = createTraceId();
-    const bodyObj = (req.body ?? {}) as Record<string, unknown>;
-    const isEn = bodyObj.lang === 'en';
-    const requestId = normalizeNasihRequestId(bodyObj.requestId ?? req.headers['x-nasih-request-id']);
-    const recognitionLang =
-      bodyObj.recognitionLang === 'ar' || bodyObj.recognitionLang === 'en'
-        ? bodyObj.recognitionLang
-        : 'auto';
-
     try {
-      const { audioBase64, mimeType } = bodyObj;
+      const { audioBase64, mimeType } = req.body ?? {};
       const validatedAudio = validateAndNormalizeAudioInput(audioBase64, mimeType);
       const { token } = extractSessionToken(req);
       const callerSession = token ? getSessionByToken(token) : null;
-      if (!enforceNasihRateLimit(req, res, callerSession, 'transcribe', 0, isEn)) {
+      if (!enforceNasihRateLimit(req, res, callerSession, 'transcribe', 0, false)) {
         return;
       }
-      const result = await runNasihTranscribe(validatedAudio.base64, validatedAudio.mimeType, {
-        uiLang: isEn ? 'en' : 'ar',
-        recognitionLang,
-        requestId: requestId ?? undefined,
-        traceId,
-      });
-      const transcribeTimings = {
-        transcribeMs: result.transcribeMs,
-        ...(typeof result.modelDiscoveryMs === 'number' ? { modelDiscoveryMs: result.modelDiscoveryMs } : {}),
-        ...(typeof result.attemptsCount === 'number'
-          ? { fallbackAttempts: Math.max(0, result.attemptsCount - 1) }
-          : {}),
-      };
-      logSafeNasihOutcome({
-        route: '/api/nasih/transcribe',
-        operation: 'nasih_transcribe',
-        outcome: 'ok',
-        httpStatus: 200,
-        traceId,
-        requestId,
-        provider: result.providerUsed,
-        model: result.modelUsed,
-        stageTimings: transcribeTimings,
-      });
-      res.json({
-        ...result,
-        traceId,
-        requestId: requestId ?? undefined,
-        timings: transcribeTimings,
-      });
+      const result = await runNasihTranscribe(validatedAudio.base64, validatedAudio.mimeType);
+      res.json(result);
     } catch (err) {
       const errWithMeta = err as { status?: number; code?: string };
       if (errWithMeta?.status === 400 || errWithMeta?.code === 'UNSUPPORTED_AUDIO_FORMAT') {
         res.status(400).json({
-          error: isEn
-            ? 'Unsupported or missing audio format.'
-            : 'صيغة المقطع الصوتي غير مدعومة أو مفقودة.',
+          error: 'صيغة المقطع الصوتي غير مدعومة أو مفقودة / Unsupported or missing audio format.',
           code: errWithMeta.code || 'UNSUPPORTED_AUDIO_FORMAT',
           traceId,
-          requestId: requestId ?? undefined,
         });
         return;
       }
       if (errWithMeta?.status === 413 || errWithMeta?.code === 'PAYLOAD_TOO_LARGE') {
         res.status(413).json({
-          error: isEn
-            ? 'Voice clip is too long. Please keep voice messages under 60 seconds.'
-            : 'المقطع الصوتي طويل جداً. يرجى إبقاء التسجيل أقل من 60 ثانية.',
+          error:
+            'المقطع الصوتي طويل جداً. يرجى إبقاء التسجيل أقل من 60 ثانية / Voice clip is too long. Please keep voice messages under 60 seconds.',
           code: 'PAYLOAD_TOO_LARGE',
           traceId,
-          requestId: requestId ?? undefined,
         });
         return;
       }
       const logged = logSafeServerError(
         'error',
-        {
-          route: '/api/nasih/transcribe',
-          operation: 'nasih_transcribe',
-          traceId,
-          requestId: requestId ?? undefined,
-        },
+        { route: '/api/nasih/transcribe', operation: 'nasih_transcribe', traceId },
         err
       );
-      const mapped = mapNasihErrorToHttpResponse(err, isEn, logged, 'transcribe');
-      if (mapped.retryAfterSec) {
-        res.setHeader('Retry-After', String(mapped.retryAfterSec));
+      if (logged.category === 'payload_too_large') {
+        res.status(413).json({
+          error:
+            'المقطع الصوتي طويل جداً. يرجى إبقاء التسجيل أقل من 60 ثانية / Voice clip is too long. Please keep voice messages under 60 seconds.',
+          code: 'PAYLOAD_TOO_LARGE',
+          traceId: logged.traceId,
+        });
+        return;
       }
-      res.status(mapped.httpStatus).json({
-        error: mapped.message,
-        code: mapped.code,
+      if (logged.category === 'invalid_input') {
+        res.status(400).json({
+          error: 'صيغة المقطع الصوتي غير مدعومة / Unsupported audio format.',
+          code: 'UNSUPPORTED_AUDIO_FORMAT',
+          traceId: logged.traceId,
+        });
+        return;
+      }
+      if (logged.category === 'timeout') {
+        res.status(504).json({
+          error:
+            'استغرق تحويل الرسالة الصوتية وقتاً أطول من المعتاد. يرجى المحاولة مجدداً / Voice transcription timed out. Please try again.',
+          traceId: logged.traceId,
+        });
+        return;
+      }
+      if (logged.category === 'service_unavailable' || logged.category === 'rate_limited' || logged.category === 'quota_exceeded') {
+        const status = logged.category === 'service_unavailable' ? 503 : 429;
+        res.status(status).json({
+          error:
+            'خدمة تحويل الصوت مشغولة مؤقتاً الآن. يرجى إعادة المحاولة بعد لحظات / Voice transcription service is temporarily busy. Please retry shortly.',
+          traceId: logged.traceId,
+        });
+        return;
+      }
+      res.status(500).json({
+        error: 'تعذر تحويل المقطع الصوتي حالياً / Failed to transcribe voice message right now.',
         traceId: logged.traceId,
-        requestId: requestId ?? undefined,
-        retryAfterSec: mapped.retryAfterSec,
       });
     }
   });

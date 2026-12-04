@@ -1,0 +1,20 @@
+{
+  "executedAt": "2026-12-02T15:24:44Z",
+  "passed": true,
+  "paidAiCalls": 0,
+  "providerAndPlaybackMocked": true,
+  "sameTabRecovery": true,
+  "sameDiskServerRestart": true,
+  "stableGuestScope": true,
+  "identicalManualRetry": true,
+  "completedReceiptUiRecovery": true,
+  "partialMarked": true,
+  "noAutomaticResend": true,
+  "missingArabicVoiceExplicit": true,
+  "noEnglishSpeechForArabic": true,
+  "ttsWaitedBeyond1800ms": true,
+  "lateAudioCancelled": true,
+  "clearChatPersists": true,
+  "accountScopeIsolation": true,
+  "physicalWindowsVoiceVerified": false
+}

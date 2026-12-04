@@ -1,0 +1,11 @@
+{
+  "executedAt": "2026-12-02T15:28:31Z",
+  "status": "passed",
+  "input": "browser MediaRecorder WebM/Opus",
+  "upload": "mono 16 kHz PCM WAV",
+  "durationSeconds": 2.94,
+  "requests": 1,
+  "timeoutReported": true,
+  "physicalMicrophoneVerified": false,
+  "liveProviderVerified": false
+}

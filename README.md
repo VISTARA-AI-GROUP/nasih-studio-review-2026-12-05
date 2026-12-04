@@ -72,3 +72,9 @@ npm start
 الحفظ ملف JSON ذري في مثيل خادم واحد. يدعم القرص الدائم عبر HAGATI_DATA_DIR، لكن إعادة النشر تحتاج الاحتفاظ بهذا القرص؛ ليس قاعدة بيانات سحابية مدارة أو تصميمًا متعدد المثيلات. الإشعارات الخارجية Push/SMS/البريد غير مهيأة.
 
 GET /api/health وGET /api/ready يفحصان التشغيل والمخزن والبناء. جاهزية HTTP لا تعني اتصال AI. ملفات الحالة والأسرار والخادم محجوبة عن المسارات العامة، ولا تُختلق إحداثيات أو عناوين للتسجيلات غير المحددة.
+
+## Judge review release, 4 December 2026
+
+The comprehensive review branch is `repair/nasih-judge-v2-2026-12-04`. See [repair coverage and limits](docs/JUDGE-V2-CLOSEOUT-2026-12-04-AR.md), [delivery plan, owner setup and additional costs](docs/NASIH-DELIVERY-PLAN-2026-12-04-AR.md), and [English submission drafts](docs/submission/SUBMISSION-EN.md). `infra/render.review.yaml` is a paid-hosting review template, not an applied deployment. Judge acceptance requires actual provider credentials, independent hosting and a laptop-off test.
+
+Set `DEMO_MODE_ENABLED=1` only for an explicitly isolated synthetic demonstration deployment. The default disables demo role/KYC switching on the server. Use `.env.example` and the server-only speech config example for variable names; keep secrets in the target secret store. Maps browser keys are public and must be referrer/API restricted. No private model, speech or Places key belongs in a `VITE_` variable.

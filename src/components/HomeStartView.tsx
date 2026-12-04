@@ -1,3 +1,4 @@
+import { useDialog } from '../utils/useDialog.ts';
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -41,6 +42,7 @@ export const HomeStartView: React.FC<HomeStartViewProps> = ({
   onOpenPaths,
 }) => {
   const [allServicesOpen, setAllServicesOpen] = useState(false);
+  useDialog(allServicesOpen, () => setAllServicesOpen(false));
 
   useEffect(() => {
     if (!allServicesOpen) return;
@@ -256,6 +258,10 @@ export const HomeStartView: React.FC<HomeStartViewProps> = ({
           </p>
         </section>
 
+        <section data-judge-guide className="rounded-xl border border-cyan-400/25 bg-slate-900/70 p-3 text-xs text-slate-200">
+          <p>{lang === 'ar' ? 'حاجاتي ومحتاجاتي تساعدك توصل ما تملكه من سلع وخدمات ومهارات ووقت بما تحتاجه؛ ناصح يوضح الاختيارات وأنت صاحب القرار.' : 'Hagati & Mehtagati connects what you have — goods, services, skills and time — with what you need. Nasih explains choices; you decide.'}</p>
+          <p className="mt-2">{lang === 'ar' ? 'جولة التجربة: استكشف الفرص ← ناقش البدائل مع ناصح ← راجع مسودة ← وافق بنفسك ← اعرض الدوائر. كل البيانات والرصيد في العرض تجريبية.' : 'Demo journey: Explore opportunities → ask Nasih about alternatives → review a draft → approve it yourself → inspect exchange circles. Demonstration records and balances are synthetic.'}</p>
+        </section>
         {/* 4 Large Door & Discovery Action Cards (2x2 on mobile, 4-across on desktop) */}
         <section
           aria-label={lang === 'ar' ? 'اختر نقطة البداية' : 'Choose your starting point'}

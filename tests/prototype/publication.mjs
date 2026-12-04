@@ -15,7 +15,7 @@ const backup = path.join(temporary, 'fault-backup.json');
 const output = path.join(root, 'docs/verification');
 fs.mkdirSync(output, { recursive: true });
 const log = fs.openSync(path.join(output, 'publication-server.log'), 'w');
-const env = { ...process.env, NODE_ENV: 'production', HAGATI_DATA_DIR: temporary, ENGINE_SIMULATE_AI_FAILURE: '1' };
+const env = { ...process.env, NODE_ENV: 'production', DEMO_MODE_ENABLED: '1', HAGATI_DATA_DIR: temporary, ENGINE_SIMULATE_AI_FAILURE: '1' };
 for (const key of ['KHABEER_API_KEY','GEMINI_API_KEY','GOOGLE_MAPS_SERVER_API_KEY','GOOGLE_PLACES_API_KEY','VITE_GOOGLE_MAPS_API_KEY','SYSTEM_OPERATOR_TOKEN','SESSION_HMAC_SECRET']) delete env[key];
 const socket = net.createServer();
 await new Promise((resolve, reject) => socket.once('error', reject).listen(0, '127.0.0.1', resolve));

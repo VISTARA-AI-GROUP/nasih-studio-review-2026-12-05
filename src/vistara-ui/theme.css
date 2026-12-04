@@ -1,0 +1,51 @@
+/* VISTARA family theme v1. WABOTI is the visual source of truth. */
+@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --font-display: 'Cairo', system-ui, sans-serif;
+  --font-body: 'Cairo', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+:root {
+  --vistara-navy: #071B3E;
+  --vistara-surface: #0B2A5E;
+  --vistara-blue: #3FA9E0;
+  --vistara-cyan: #4FC3F7;
+  --vistara-gold: #FFF3A0;
+  --vistara-light: #F8FAFC;
+}
+.waboti-glow-cyan { box-shadow: 0 0 22px -4px rgba(79,195,247,.42); }
+.waboti-glow-yellow { box-shadow: 0 0 20px -4px rgba(255,243,160,.38); }
+[data-vistara-header] button:focus-visible,
+[data-vistara-hero] button:focus-visible { outline: 2px solid #4FC3F7; outline-offset: 4px; }
+[data-vistara-header] { font-family: var(--font-body); }
+[data-vistara-header] > div:first-child > button { max-width: 48%; }
+[data-vistara-header] > div:first-child > button > span { overflow-wrap: anywhere; }
+.vistara-page { min-height: 100dvh; background: #F8FAFC; color: #0F172A; font-family: var(--font-body); }
+.dark .vistara-page { background: #071B3E; color: #F1F5F9; }
+.vistara-card { border: 1px solid #E2E8F0; border-radius: 1rem; background: white; padding: 1.5rem; }
+.dark .vistara-card { border-color: rgba(63,169,224,.35); background: #0B2A5E; }
+.vistara-entry-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; }
+.vistara-entry-choice { display:flex; align-items:center; justify-content:center; gap:.65rem; min-height:64px; padding:.75rem; border:1px solid #3FA9E0; border-radius:1rem; color:#0B2A5E; background:#F8FAFC; font-size:1.05rem; font-weight:800; cursor:pointer; }
+.vistara-entry-choice svg { flex-shrink:0; color:#0284C7; }
+.dark .vistara-entry-choice { background:#071B3E; color:#4FC3F7; border-color:rgba(79,195,247,.5); }
+.vistara-entry-user { border-color:#B59B41; }
+.dark .vistara-entry-user { color:#FFF3A0; border-color:rgba(255,243,160,.5); }
+.dark .vistara-entry-user svg { color:#FFF3A0; }
+.vistara-entry-choice:hover,.vistara-entry-choice[data-selected="true"] { box-shadow:0 0 12px -4px #4FC3F7; }
+.vistara-nasih-entry { border-top:1px solid rgba(63,169,224,.35); padding-top:1.5rem; padding-bottom:.5rem; }
+.vistara-nasih-cta { position:relative; display:flex; align-items:center; justify-content:center; width:100%; min-height:64px; padding:12px 16px 12px 86px; margin:8px 0; border:1.5px solid #4FC3F7; border-radius:999px; color:#0B2A5E; background:#F8FAFC; box-shadow:0 0 10px -6px #4FC3F7; text-align:center; }
+.vistara-nasih-cta p { margin:0; font-size:clamp(.8rem,2.2vw,1.25rem); line-height:1.7; font-weight:600; }
+.dark .vistara-nasih-cta { background:#071B3E; color:#F1F5F9; }
+.vistara-nasih-avatar { position:absolute; left:-1px; top:50%; transform:translateY(-50%); width:80px; height:80px; border:2px solid #D4AF37; border-radius:50%; overflow:hidden; padding:0; background:#071B3E; cursor:pointer; animation:vistara-nasih-float 3s ease-in-out infinite; }
+.vistara-nasih-avatar img { width:100%; height:100%; object-fit:contain; pointer-events:none; animation:vistara-nasih-breathe 3s ease-in-out infinite; }
+.vistara-nasih-avatar:focus-visible { outline:3px solid #4FC3F7; outline-offset:4px; }
+@keyframes vistara-nasih-float { 0%,100% { box-shadow:0 0 0 0 rgba(212,175,55,.15); } 50% { box-shadow:0 0 16px 2px rgba(79,195,247,.2); } }
+@keyframes vistara-nasih-breathe { 0%,100% { transform:scale(.96); } 50% { transform:scale(1); } }
+@media(max-width:360px) { .vistara-entry-grid { grid-template-columns:1fr;gap:.5rem; } .vistara-entry-choice { min-height:48px;padding:.5rem; } .vistara-entry-choice svg { width:24px;height:24px; } .vistara-nasih-cta { padding-left:70px;min-height:60px; } .vistara-nasih-avatar { width:68px;height:68px; } }
+@media(prefers-reduced-motion:reduce) { .vistara-nasih-avatar,.vistara-nasih-avatar img { animation:none; } }
+[data-nasih-launcher] { background:#0B2A5E; border-color:#FFF3A0; }
+[data-nasih-launcher] > div:last-child > div:last-child { color:#FFF3A0; }
+[data-nasih-panel-header] { background:#0B2A5E; color:#fff; }
+@media (prefers-reduced-motion: reduce) { [data-vistara-header] *, [data-vistara-hero] * { transition:none !important; } }
+
+[data-welcome-screen] { --font-body: 'Cairo', system-ui, sans-serif; --font-display: 'Cairo', system-ui, sans-serif; font-family:var(--font-body); }

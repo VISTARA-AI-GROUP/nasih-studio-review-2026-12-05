@@ -1,0 +1,239 @@
+{
+  "checkedAt": "2026-12-02T15:30:16Z",
+  "scope": "Read-only definitions and historical executions; no new workflow run, email send, publication or paid generation.",
+  "local": {
+    "workflowCount": 22,
+    "master": {
+      "id": "gzTIwiKqqptciTld",
+      "name": "VISTARA MASTER CONTROLLER V2",
+      "active": false,
+      "versionId": "49fc4e01-3508-481b-b910-519ed86e98e4",
+      "updatedAt": "2026-12-02T11:59:03.646Z",
+      "nodeCount": 9,
+      "executions": [
+        {
+          "id": "97",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "success",
+          "startedAt": "2026-12-02T11:40:31.444Z",
+          "stoppedAt": "2026-12-02T11:40:31.691Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "device.health",
+          "lastNode": "Execute Allowed Operation",
+          "error": null
+        },
+        {
+          "id": "98",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "success",
+          "startedAt": "2026-12-02T11:40:32.958Z",
+          "stoppedAt": "2026-12-02T11:40:36.604Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "browser.page.inspect",
+          "lastNode": "Execute Allowed Operation",
+          "error": null
+        },
+        {
+          "id": "99",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "error",
+          "startedAt": "2026-12-02T11:40:34.281Z",
+          "stoppedAt": "2026-12-02T11:40:34.358Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "browser.click",
+          "lastNode": "Strict Read-only Router",
+          "error": "Expected rejection: operation not in allowlist"
+        },
+        {
+          "id": "100",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "error",
+          "startedAt": "2026-12-02T11:52:12.700Z",
+          "stoppedAt": "2026-12-02T11:52:17.041Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "github.read",
+          "lastNode": "GitHub Read WABOTI",
+          "error": "Historical GitHub file 404, superseded by execution 106"
+        },
+        {
+          "id": "101",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "success",
+          "startedAt": "2026-12-02T11:52:14.549Z",
+          "stoppedAt": "2026-12-02T11:52:16.352Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "drive.search",
+          "lastNode": "Drive Search",
+          "error": null
+        },
+        {
+          "id": "102",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "success",
+          "startedAt": "2026-12-02T11:52:15.976Z",
+          "stoppedAt": "2026-12-02T11:52:18.939Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "khabeer.test",
+          "lastNode": "Khabeer Connection",
+          "error": null
+        },
+        {
+          "id": "103",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "success",
+          "startedAt": "2026-12-02T11:52:17.306Z",
+          "stoppedAt": "2026-12-02T11:52:21.039Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "mail.search",
+          "lastNode": "Mail Search",
+          "error": null
+        },
+        {
+          "id": "104",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "success",
+          "startedAt": "2026-12-02T11:52:19.028Z",
+          "stoppedAt": "2026-12-02T11:52:24.636Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "browser.page.inspect",
+          "lastNode": "Execute Allowed Operation",
+          "error": null
+        },
+        {
+          "id": "105",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "error",
+          "startedAt": "2026-12-02T11:52:20.388Z",
+          "stoppedAt": "2026-12-02T11:52:20.441Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "mail.send",
+          "lastNode": "Strict Read-only Router",
+          "error": "Expected rejection: operation not in allowlist"
+        },
+        {
+          "id": "106",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "success",
+          "startedAt": "2026-12-02T11:52:49.147Z",
+          "stoppedAt": "2026-12-02T11:52:50.060Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "github.read",
+          "lastNode": "GitHub Read Hagati",
+          "error": null
+        },
+        {
+          "id": "107",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "success",
+          "startedAt": "2026-12-02T11:59:05.543Z",
+          "stoppedAt": "2026-12-02T11:59:16.554Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "antigravity.test",
+          "lastNode": "Antigravity Read-only Test",
+          "error": null
+        },
+        {
+          "id": "108",
+          "workflowId": "gzTIwiKqqptciTld",
+          "mode": "manual",
+          "status": "error",
+          "startedAt": "2026-12-02T15:06:50.980Z",
+          "stoppedAt": "2026-12-02T15:06:51.502Z",
+          "retryOf": null,
+          "retrySuccessId": null,
+          "waitTill": null,
+          "operation": "project.inventory",
+          "lastNode": "Execute Allowed Operation",
+          "error": "HTTP 400: Unexpected parameter(s) for diagnostic operation"
+        }
+      ]
+    }
+  },
+  "cloud": {
+    "workflowCount": 19,
+    "masterNameSearchCount": 0,
+    "antigravity": {
+      "id": "NETQNWNqYLabOLLa",
+      "active": false,
+      "target": "http://host.docker.internal:8787/test",
+      "executionId": "18",
+      "status": "error",
+      "startedAt": "2026-12-01T19:26:51.040Z",
+      "message": "The connection cannot be established, this usually occurs due to an incorrect host (domain) value"
+    }
+  },
+  "actualOutputProofs": {
+    "khabeer102": {
+      "text": "VISTARA CONNECTION OK",
+      "inputTokens": 276,
+      "outputTokens": 6,
+      "nodeTimeMs": 2901
+    },
+    "github106": {
+      "path": "README.md",
+      "repository": "VISTARA-AI-GROUP/hagati-mehtagati-v2",
+      "nodeTimeMs": 866
+    },
+    "drive101": {
+      "itemCount": 10,
+      "nodeTimeMs": 1771,
+      "contentsOmitted": true
+    },
+    "mail103": {
+      "itemCount": 1,
+      "nodeTimeMs": 3693,
+      "contentsOmitted": true
+    },
+    "browser104": {
+      "httpStatus": 200,
+      "operation": "browser.page.inspect",
+      "nodeTimeMs": 5561
+    },
+    "antigravity107": {
+      "reply": "VISTARA ANTIGRAVITY CONNECTION OK.",
+      "nodeTimeMs": 10765,
+      "totalTokens": 13917
+    },
+    "antigravity109": {
+      "wrapperStatus": "completed",
+      "responseEmpty": true,
+      "deniedAction": "Bash",
+      "totalTokens": 14803,
+      "provesNasihSourceAudit": false
+    }
+  },
+  "redaction": "Request headers, cookies, resume tokens, credential values, mail contents, account balances and unrelated company files omitted."
+}

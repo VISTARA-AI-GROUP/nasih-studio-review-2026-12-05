@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-04T15:00:59.131Z",
+  "requestCount": 1,
+  "realModel": true,
+  "voiceVerified": false,
+  "mapsVerified": false,
+  "status": 200,
+  "totalWallMs": 16715,
+  "firstTextDeltaMs": null,
+  "replyPresent": false,
+  "errorCode": "DEADLINE_EXCEEDED",
+  "baseCommit": "fe8ed96",
+  "testedWorkingTree": true,
+  "clientRequestRetries": 0,
+  "serverMayAttemptBoundedModelFailover": true,
+  "testedPolicy": "8-second primary and alias fallback; this failed policy is not the final default",
+  "billingMeasured": false
+}

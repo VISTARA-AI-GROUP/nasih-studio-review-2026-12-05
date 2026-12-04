@@ -1,0 +1,60 @@
+{
+  "savedAt": "2026-12-02T20:37:20Z",
+  "workflowId": "NETQNWNqYLabOLLa",
+  "name": "vistara-antigravity  api",
+  "versionId": "fce99e8d-2d53-4445-b1e4-46211769fbd5",
+  "active": false,
+  "nodes": [
+    {
+      "id": "29e6cb6a-7783-447d-807c-a880da790069",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "9c15eab9-24e2-4273-8b07-f9b4b52fd54b",
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8787/test",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "l9Sa2dqltkn4rONZ",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  }
+}

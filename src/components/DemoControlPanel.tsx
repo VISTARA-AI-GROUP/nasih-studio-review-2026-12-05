@@ -1,3 +1,4 @@
+import { useDialog } from '../utils/useDialog.ts';
 import React, { useState } from 'react';
 import {
   Building2,
@@ -76,6 +77,8 @@ export const DemoControlPanel: React.FC<DemoControlPanelProps> = ({
     inferCurrentDemoAccessState(session)
   );
   const [busy, setBusy] = useState(false);
+
+  useDialog(isOpen, onClose);
 
   if (!isOpen) return null;
 

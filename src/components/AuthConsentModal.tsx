@@ -1,3 +1,4 @@
+import { useDialog } from '../utils/useDialog.ts';
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
@@ -95,6 +96,8 @@ export const AuthConsentModal: React.FC<AuthConsentModalProps> = ({
       setMarketingOptIn(false);
     }
   }, [isOpen, isAuthenticated, initialFocus]);
+
+  useDialog(isOpen, onClose);
 
   if (!isOpen) return null;
 

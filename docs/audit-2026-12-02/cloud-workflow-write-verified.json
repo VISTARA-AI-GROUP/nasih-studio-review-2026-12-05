@@ -1,0 +1,35 @@
+{
+  "checkedAt": "2026-12-02T21:45:57.856Z",
+  "cloudExecutionId": "42",
+  "proof": {
+    "status": "verified",
+    "chain": [
+      "n8n Cloud",
+      "Local n8n MCP OAuth2",
+      "Authenticated local Bridge health"
+    ],
+    "cloudWorkflowId": "NETQNWNqYLabOLLa",
+    "localWorkflowId": "i58XxCU81NwmA6l9",
+    "localExecutionId": "119",
+    "bridgeVersion": "2.2.0",
+    "checks": [
+      "Authenticated HTTP200",
+      "Bridge status ok",
+      "Bridge2.2.0",
+      "Workspace read capability"
+    ],
+    "verifiedAt": "2026-12-02T21:45:57.168Z",
+    "localStartedAt": "2026-12-02T21:45:56.210Z",
+    "localStoppedAt": "2026-12-02T21:45:56.434Z",
+    "laptopRequired": true,
+    "publicBridgeExposed": false,
+    "productionPublished": false,
+    "filesChangedByCheck": false,
+    "workflowWritePermissionVerified": true,
+    "writeProbe": "Reasserted existing internal workflow name; graph and credentials unchanged",
+    "writeTargetWorkflowId": "2DLundGrGc08FzUj"
+  },
+  "probeRemovedAfterSuccess": true,
+  "postCleanupNodeCount": 12,
+  "validationWarnings": []
+}

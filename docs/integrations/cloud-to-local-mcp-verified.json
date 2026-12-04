@@ -1,0 +1,431 @@
+{
+  "savedAt": "2026-12-02T21:25:22Z",
+  "workflowId": "NETQNWNqYLabOLLa",
+  "name": "VISTARA - Cloud to Local n8n",
+  "versionId": "55b5cec6-49d4-46e3-849b-d35e68ff33d4",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "29e6cb6a-7783-447d-807c-a880da790069",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://preorder-copier-unraveled.ngrok-free.dev/.well-known/oauth-protected-resource",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 12000
+        }
+      },
+      "id": "6d5d8258-c88f-421b-b96e-f2c52b0eeb13",
+      "name": "Discover Local n8n",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        240,
+        0
+      ],
+      "notes": "Read-only public OAuth discovery. No Bridge token or other service credential is sent."
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$input.first().json;const b=r.body||r;const expected='https://preorder-copier-unraveled.ngrok-free.dev/mcp-server/http';if(r.statusCode!==200||b.resource!==expected||!Array.isArray(b.authorization_servers)||!b.authorization_servers.includes('https://preorder-copier-unraveled.ngrok-free.dev'))throw new Error('LOCAL_MCP_DISCOVERY_MISMATCH');const scopes=['workflow:read','workflow:write','workflow:execute','execution:read','project:read'];if(!Array.isArray(b.scopes_supported)||scopes.some(s=>!b.scopes_supported.includes(s)))throw new Error('REQUIRED_SCOPES_NOT_ADVERTISED');return [{json:{endpointUrl:expected,networkDiscovery:'verified',credentialRequired:'MCP OAuth2 API',scope:scopes.join(' '),publicBridgeExposed:false}}];"
+      },
+      "id": "75b924f6-c2da-48da-b7f1-b10319cd4fad",
+      "name": "Validate Local OAuth Endpoint",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "notes": "Check the exact resource, issuer, and five required scopes. Does not approve any release or external action."
+    },
+    {
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "https://preorder-copier-unraveled.ngrok-free.dev/mcp-server/http",
+        "authentication": "mcpOAuth2Api",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "get_workflow_details"
+        },
+        "inputMode": "json",
+        "jsonInput": "{\"workflowId\":\"i58XxCU81NwmA6l9\",\"detailLevel\":\"execution\"}",
+        "options": {
+          "timeout": 20000,
+          "convertToBinary": false
+        }
+      },
+      "id": "c6e82d85-d8a2-4762-ab9e-caff63f930e3",
+      "name": "Connect Local n8n Account",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "notes": "ONE-TIME OWNER LOGIN: Create/select MCP OAuth2 API credential for this local n8n endpoint. Enable Register Client Automatically. Scope: workflow:read workflow:write workflow:execute execution:read project:read . Leave Resource URL empty for automatic discovery, or use the exact endpoint shown in this node. Do not use the Bridge Header Auth credential. Start with the read-only instance-context tool; verify tool discovery after OAuth before enabling further actions. No public webhook activation needed.",
+      "credentials": {
+        "mcpOAuth2Api": {
+          "id": "BrLnqtmHWQwPiaKE",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "id": "09c4e350-0322-440b-8253-dbc7bd7ab90e",
+      "name": "Validate Local Check Definition",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function unwrap(x){for(let i=0;i<6;i++){if(x&&x.isError)throw new Error('MCP_TOOL_FAILED');if(x&&x.structuredContent){x=x.structuredContent;continue;}if(x&&Array.isArray(x.content)){const t=x.content.find(c=>c.type==='text'&&typeof c.text==='string');if(t){try{x=JSON.parse(t.text);continue;}catch{}}}return x;}throw new Error('MCP_RESULT_TOO_DEEP');}\nconst d=unwrap($input.first().json);const w=d.workflow;if(!w||w.id!==\"i58XxCU81NwmA6l9\"||w.versionId!==\"176799f7-eb8e-4fb7-a31a-3998e4a716f4\")throw new Error('LOCAL_CHECK_VERSION_CHANGED');return [{json:{localWorkflowId:w.id,verifiedVersion:w.versionId,readOnlyCheck:true}}];"
+      }
+    },
+    {
+      "id": "4d256228-f9dc-4a29-86e2-e549be81092a",
+      "name": "Run Local Bridge Check",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        1160,
+        0
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "https://preorder-copier-unraveled.ngrok-free.dev/mcp-server/http",
+        "authentication": "mcpOAuth2Api",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "execute_workflow"
+        },
+        "inputMode": "json",
+        "jsonInput": "{\"workflowId\":\"i58XxCU81NwmA6l9\",\"executionMode\":\"manual\"}",
+        "options": {
+          "timeout": 20000,
+          "convertToBinary": false
+        }
+      },
+      "credentials": {
+        "mcpOAuth2Api": {
+          "id": "BrLnqtmHWQwPiaKE",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "id": "882e66d9-6c8a-4051-93cb-fe76e90c6aea",
+      "name": "Extract Local Execution",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function unwrap(x){for(let i=0;i<6;i++){if(x&&x.isError)throw new Error('MCP_TOOL_FAILED');if(x&&x.structuredContent){x=x.structuredContent;continue;}if(x&&Array.isArray(x.content)){const t=x.content.find(c=>c.type==='text'&&typeof c.text==='string');if(t){try{x=JSON.parse(t.text);continue;}catch{}}}return x;}throw new Error('MCP_RESULT_TOO_DEEP');}\nconst d=unwrap($input.first().json);if(d.status!=='started'||typeof d.executionId!=='string'||!d.executionId||d.executionId.length>80)throw new Error('LOCAL_CHECK_DID_NOT_START');return [{json:{localExecutionId:d.executionId,localWorkflowId:'i58XxCU81NwmA6l9'}}];"
+      }
+    },
+    {
+      "id": "f39238ee-a27b-4fef-aea8-f70f67330f41",
+      "name": "Read Local Execution",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        1600,
+        0
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "https://preorder-copier-unraveled.ngrok-free.dev/mcp-server/http",
+        "authentication": "mcpOAuth2Api",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "get_workflow_execution"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({workflowId:'i58XxCU81NwmA6l9',executionId:$('Extract Local Execution').first().json.localExecutionId,includeData:false}) }}",
+        "options": {
+          "timeout": 20000,
+          "convertToBinary": false
+        }
+      },
+      "credentials": {
+        "mcpOAuth2Api": {
+          "id": "BrLnqtmHWQwPiaKE",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "id": "688d2477-ec31-4b7a-895a-1a5b710459c4",
+      "name": "Assess Local Execution",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "function unwrap(x){for(let i=0;i<6;i++){if(x&&x.isError)throw new Error('MCP_TOOL_FAILED');if(x&&x.structuredContent){x=x.structuredContent;continue;}if(x&&Array.isArray(x.content)){const t=x.content.find(c=>c.type==='text'&&typeof c.text==='string');if(t){try{x=JSON.parse(t.text);continue;}catch{}}}return x;}throw new Error('MCP_RESULT_TOO_DEEP');}\nconst d=unwrap($input.first().json);const e=d.execution;const expected=$('Extract Local Execution').first().json;if(!e||String(e.id)!==expected.localExecutionId||e.workflowId!==expected.localWorkflowId)throw new Error('LOCAL_EXECUTION_MISMATCH');if(['new','running','waiting'].includes(e.status)){if($runIndex>=4)throw new Error('LOCAL_CHECK_TIMEOUT');return [{json:{pending:true,localExecutionId:e.id,attempt:$runIndex+1}}];}if(e.status!=='success')throw new Error('LOCAL_BRIDGE_CHECK_FAILED: '+e.status);return [{json:{pending:false,localExecutionId:e.id,localWorkflowId:e.workflowId,localStatus:e.status,startedAt:e.startedAt,stoppedAt:e.stoppedAt,checks:['Authenticated HTTP200','Bridge status ok','Bridge2.2.0','Workspace read capability']}}];"
+      }
+    },
+    {
+      "id": "6c6e8bf2-bd88-46d3-9ef7-1c9f8072b54c",
+      "name": "Local Check Pending",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2040,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.pending ? 'pending' : 'done' }}",
+              "rightValue": "pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "0052be3e-795d-4bae-8f40-f11d38ba3973",
+      "name": "Wait Before Status Retry",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        240
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 1,
+        "unit": "seconds"
+      },
+      "webhookId": "596ea881-9f58-47e6-abaf-431cff7749b4"
+    },
+    {
+      "id": "2272ae8f-558d-4b55-89a3-34989f22215f",
+      "name": "Verified Cloud Bridge Link",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2260,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const d=$input.first().json;if(d.pending!==false||d.localStatus!=='success'||!d.stoppedAt)throw new Error('BRIDGE_PROOF_INCOMPLETE');return [{json:{status:'verified',chain:['n8n Cloud','Local n8n MCP OAuth2','Authenticated local Bridge health'],cloudWorkflowId:$workflow.id,localWorkflowId:d.localWorkflowId,localExecutionId:d.localExecutionId,bridgeVersion:'2.2.0',checks:d.checks,verifiedAt:new Date().toISOString(),localStartedAt:d.startedAt,localStoppedAt:d.stoppedAt,laptopRequired:true,publicBridgeExposed:false,productionPublished:false,filesChangedByCheck:false}}];"
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Discover Local n8n",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discover Local n8n": {
+      "main": [
+        [
+          {
+            "node": "Validate Local OAuth Endpoint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Local OAuth Endpoint": {
+      "main": [
+        [
+          {
+            "node": "Connect Local n8n Account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Connect Local n8n Account": {
+      "main": [
+        [
+          {
+            "node": "Validate Local Check Definition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Local Check Definition": {
+      "main": [
+        [
+          {
+            "node": "Run Local Bridge Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Local Bridge Check": {
+      "main": [
+        [
+          {
+            "node": "Extract Local Execution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Local Execution": {
+      "main": [
+        [
+          {
+            "node": "Read Local Execution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Local Execution": {
+      "main": [
+        [
+          {
+            "node": "Assess Local Execution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assess Local Execution": {
+      "main": [
+        [
+          {
+            "node": "Local Check Pending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local Check Pending": {
+      "main": [
+        [
+          {
+            "node": "Wait Before Status Retry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Verified Cloud Bridge Link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Before Status Retry": {
+      "main": [
+        [
+          {
+            "node": "Read Local Execution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodeGroups": [
+    {
+      "id": "6f317006-7755-4207-a731-bc347f59e8a4",
+      "name": "Connection discovery",
+      "nodeNames": [
+        "Discover Local n8n",
+        "Validate Local OAuth Endpoint"
+      ],
+      "description": "Verifies the existing n8n HTTPS resource and advertised OAuth scopes without sending credentials."
+    },
+    {
+      "id": "eaa767ab-9563-498a-bcd1-4f31857e95df",
+      "name": "Owner-authorized MCP",
+      "nodeNames": [
+        "Connect Local n8n Account"
+      ],
+      "description": "Uses the saved OAuth grant to read the exact local health-check definition."
+    },
+    {
+      "id": "8aaec38a-77a6-434b-9178-9dde3665e2dc",
+      "name": "Verify the running Bridge",
+      "nodeNames": [
+        "Validate Local Check Definition",
+        "Run Local Bridge Check",
+        "Extract Local Execution",
+        "Read Local Execution",
+        "Assess Local Execution",
+        "Local Check Pending",
+        "Wait Before Status Retry",
+        "Verified Cloud Bridge Link"
+      ],
+      "description": "Runs one fixed read-only local check and polls its status up to five times; success requires the local assertions to pass."
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate",
+    "executionTimeout": 180
+  }
+}

@@ -68,8 +68,8 @@ with tempfile.TemporaryDirectory(prefix='hagati-geolocation-') as temporary:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
-    env = dict(os.environ, NODE_ENV='production', PORT=str(port), HAGATI_DATA_DIR=temporary)
-    for key in ('KHABEER_API_KEY', 'GEMINI_API_KEY', 'VITE_GOOGLE_MAPS_API_KEY', 'GOOGLE_MAPS_SERVER_API_KEY'):
+    env = dict(os.environ, NODE_ENV='production', DEMO_MODE_ENABLED='1', PORT=str(port), HAGATI_DATA_DIR=temporary)
+    for key in ('ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID', 'AZURE_SPEECH_KEY', 'AZURE_SPEECH_REGION', 'GOOGLE_MAPS_BROWSER_KEY', 'KHABEER_API_KEY', 'GEMINI_API_KEY', 'VITE_GOOGLE_MAPS_API_KEY', 'GOOGLE_MAPS_SERVER_API_KEY'):
         env.pop(key, None)
     with open(OUTPUT / 'geolocation-server.log', 'w') as log:
         server = subprocess.Popen(['node', 'server.ts'], cwd=ROOT, env=env, stdout=log, stderr=log)

@@ -1,0 +1,23 @@
+{
+  "executedAt": "2026-12-02T15:27:39Z",
+  "baseCommit": "5df1948089c6ab6d503a78ed3fa44e5795be16b3",
+  "disposableDataOnly": true,
+  "paidAiCalls": 0,
+  "realTransactions": 0,
+  "listingRetry": {
+    "httpStatuses": [
+      201,
+      201
+    ],
+    "sameIdempotencyKey": true,
+    "listingCountIncrease": 2,
+    "differentListingIds": true,
+    "deduplicated": false
+  },
+  "diskWriteFailure": {
+    "httpStatus": 201,
+    "readinessHttpStatus": 503,
+    "acknowledgedListingSurvivesRestart": false,
+    "fault": "atomic rename target replaced with directory in disposable store"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "preparedAt": "2026-12-02T15:30:16Z",
+  "repository": "https://github.com/VISTARA-AI-GROUP/hagati-mehtagati-v2",
+  "branch": "prototype/unified-2026-11-30",
+  "testedCommit": "5df1948089c6ab6d503a78ed3fa44e5795be16b3",
+  "commitTimestamp": "2026-12-01T17:25:59Z",
+  "cleanBeforeAudit": true,
+  "applicationCodeChangedInAudit": false,
+  "pushedInAudit": false,
+  "toolchain": {
+    "node": "22.23.5",
+    "npm": "10.9.11"
+  },
+  "newPaidGenerationCalls": 0,
+  "modelsMetadataGetRequests": 1,
+  "noWorkflowsExecutedInAudit": true,
+  "noRealTransactions": true,
+  "checks": {
+    "typecheck": "passed",
+    "productionBundle": "passed_with_chunk_size_warning",
+    "integrationSuites": "55/55 passed after enabling sandbox loopback networking",
+    "recoveryUnit": "2/2",
+    "transcriptionUnit": "5/5",
+    "browserSpeechUnit": "5/5",
+    "browserMatrix": "4/4",
+    "geolocationMockCases": "10/10",
+    "voiceCaptureMock": "passed",
+    "recoveryBrowserMock": "passed"
+  },
+  "limitations": [
+    "No fresh live NASIH model generation",
+    "No current AI Studio or Windows source bytes",
+    "No independent judge deployment or laptop-off test",
+    "No production load/backup restore measured",
+    "No authenticated competition submission form"
+  ],
+  "files": {
+    "automated-summary.json": "e3555cbc40a998cb13e2d7c369a9e71f1c4839874e106cc15d404f317f731075",
+    "browser-matrix.json": "eb2d939e827e6d0780bb3726eb6c26d0a27c3478d55fdcb59ea1b8e119e3a5f4",
+    "controller-repair-1615UTC.json": "0d274759f5f261f728cd8a495b8c9b801bf07524e91a57a22b063bb5414e5394",
+    "geolocation.json": "5348921d6c8aa88cb434419c4e1d31237dfa0a9261527ccb431ebe3616f7e73c",
+    "isolated-probe.json": "cb13021a04b90c8b3cad961f74ae4d951a17ae7a50a5440ab51eb5aa1c184f57",
+    "n8n-readonly-snapshot.json": "845f2c5cc59979f3dbb51c13c1cad3feb3e3fd570594273078d1a93d727adb32",
+    "nasih-intelligence.json": "9e528a73d34c7c9c9754a6a9267af48d02037b381691fa006f4e127836432879",
+    "nasih-performance.json": "5872a01d6f9ac191926784ff8ae4cd5ba98a85d6c1218c91860b0f9a75ca5ab0",
+    "nasih-security.json": "c024a6519cde2a53102f594f0fd3424588631bc3e8f7888e4d75517cf617c220",
+    "persistent-restart.json": "6027745e266cb2e069994d8cb11c3ad9d295a8be129c91d79d71ea6250303fd0",
+    "prototype-integration.json": "e7ab26659cf8024f22d59ef99cc5df5302a4f0ed16ca6a4f8a12bd60e116b514",
+    "provider-model-metadata.json": "d2d628c438313fa681f9517293b1129271a3a4f1f483714836e3c67223a6c379",
+    "recovery-browser.json": "950c2c903b6fe023b23730d47452c3f4bbaa69a721b25bd2bc88fdb7b4788e36",
+    "reproduce-isolated-probe.py": "de6d95bcfdb98be0f2236c80ab53f5a9fd044e94a40e66fe766701fc757a6411",
+    "unit-browser-speech.log": "1fa67987960a553eb7010f6529295e0b22acadd52b1bf9ca9fc5e9de6b29f5ad",
+    "unit-recovery.log": "27bdbd4b90d759d23b98c04fbff6d1d180094d198e02d6373ed3fa652d40bb36",
+    "unit-transcription.log": "ca31471594ace9553b60edb2d227c2fc8affc7d3a39d12e15ea0f07da4ebfd50",
+    "voice-browser.json": "324c79547850ecf4342309567ebed273feafb7376a8c7d08e0ad06b7f99f8ab5"
+  },
+  "followUpAt": "2026-12-02T16:16:00Z",
+  "followUp": {
+    "localControllerRepaired": true,
+    "readOnlyDiagnosticExecutions": [
+      "112",
+      "113"
+    ],
+    "nasihApplicationCodeChanged": false,
+    "latestSourceOwnerConfirmed": "Google AI Studio",
+    "latestSourceStillInaccessible": true
+  }
+}

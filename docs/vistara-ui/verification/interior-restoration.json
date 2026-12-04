@@ -1,0 +1,21 @@
+{
+  "originalBase": "f5eadbcd99b081edc7cf506d92dd7a4a9418dd5a",
+  "restoredByteIdenticalFiles": [
+    "src/components/AuthConsentModal.tsx",
+    "src/components/BottomNavBar.tsx",
+    "src/components/CirclesView.tsx",
+    "src/components/DemoControlPanel.tsx",
+    "src/components/DiscoverValueView.tsx",
+    "src/components/DoorWorkspaceView.tsx",
+    "src/components/HandoverQRScanner.tsx",
+    "src/components/HomeStartView.tsx",
+    "src/components/LiveCameraCaptureModal.tsx",
+    "src/components/NebuTransferDrawer.tsx",
+    "src/components/NebuWalletView.tsx",
+    "src/components/OpportunityMap.tsx",
+    "src/components/PathsAndLogisticsView.tsx",
+    "src/components/PostListingModal.tsx",
+    "src/components/ValuationResultCard.tsx"
+  ],
+  "scope": "Only the entrance is shared; original internal pages, navigation and application controls are retained."
+}

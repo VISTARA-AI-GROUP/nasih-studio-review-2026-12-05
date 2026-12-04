@@ -1,0 +1,64 @@
+{
+  "executedAt": "2026-12-02T16:43:29.576Z",
+  "paidAiCalls": 0,
+  "disposableDataOnly": true,
+  "total": 11,
+  "passed": 11,
+  "results": [
+    {
+      "id": "D01",
+      "title": "Publication requires a stable client operation key",
+      "status": "passed"
+    },
+    {
+      "id": "D02",
+      "title": "Sequential and concurrent retries create one listing, independent of JSON key order",
+      "status": "passed"
+    },
+    {
+      "id": "D03",
+      "title": "Changed payload with an existing key is rejected without another write",
+      "status": "passed"
+    },
+    {
+      "id": "D04",
+      "title": "The same operation key in another account cannot replay the first account result",
+      "status": "passed"
+    },
+    {
+      "id": "D05",
+      "title": "Replay still requires authenticated permission and explicit publication consent",
+      "status": "passed"
+    },
+    {
+      "id": "D06",
+      "title": "Committed listing and receipt survive a same-disk server restart",
+      "status": "passed"
+    },
+    {
+      "id": "D07",
+      "title": "A real rename failure returns503 and rolls back in-memory listing and receipt",
+      "status": "passed"
+    },
+    {
+      "id": "D08",
+      "title": "Failed edits and withdrawals restore the previous fields, version and catalog",
+      "status": "passed"
+    },
+    {
+      "id": "D09",
+      "title": "Repairing the disk allows the same failed key to commit exactly one listing",
+      "status": "passed"
+    },
+    {
+      "id": "D10",
+      "title": "Invalid or incompatible existing JSON stops startup and preserves original bytes",
+      "status": "passed"
+    },
+    {
+      "id": "D11",
+      "title": "Legacy schema3 upgrades without losing existing listings or sessions",
+      "status": "passed"
+    }
+  ]
+}

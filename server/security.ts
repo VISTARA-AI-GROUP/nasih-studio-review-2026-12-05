@@ -6,55 +6,29 @@ export type SafeErrorCategory =
   | 'service_unavailable'
   | 'timeout'
   | 'auth_config'
-  | 'not_found'
-  | 'network_error'
   | 'invalid_input'
   | 'payload_too_large'
   | 'empty_model_reply'
   | 'upstream_provider_error'
   | 'internal_error';
 
-export type SafeStageTimings = Partial<
-  Record<
-    | 'transcribeMs'
-    | 'modelDiscoveryMs'
-    | 'intentRoutingMs'
-    | 'internalMatchingMs'
-    | 'locationResolutionMs'
-    | 'externalSearchMs'
-    | 'visionExtractionMs'
-    | 'firstTokenMs'
-    | 'responseGenerationMs'
-    | 'firstVisibleMs'
-    | 'totalMs'
-    | 'fallbackAttempts',
-    number
-  >
->;
-
 export interface SafeErrorLogContext {
   route: string;
   operation: string;
   traceId?: string;
-  requestId?: string | null;
-  provider?: 'khabeer' | 'gemini';
   model?: string;
-  stageTimings?: SafeStageTimings;
 }
 
 export interface SafeErrorLogEntry {
   timestamp: string;
   traceId: string;
-  requestId?: string;
   route: string;
   operation: string;
-  provider?: 'khabeer' | 'gemini';
   model?: string;
   errorType: string;
   httpStatus: number | null;
   errorCode: string | null;
   category: SafeErrorCategory;
-  stageTimings?: SafeStageTimings;
 }
 
 const SAFE_ERROR_TYPES = new Set([
@@ -69,35 +43,6 @@ const SAFE_ERROR_TYPES = new Set([
 
 const SAFE_CODE_REGEX = /^[A-Z][A-Z0-9_]{1,39}$/;
 const SAFE_MODEL_REGEX = /^[a-z0-9][a-z0-9._-]{1,47}$/i;
-const SAFE_REQUEST_ID_REGEX = /^[A-Za-z0-9._:-]{4,96}$/;
-const SAFE_TIMING_KEYS = new Set<keyof SafeStageTimings>([
-  'transcribeMs',
-  'modelDiscoveryMs',
-  'intentRoutingMs',
-  'internalMatchingMs',
-  'locationResolutionMs',
-  'externalSearchMs',
-  'visionExtractionMs',
-  'firstTokenMs',
-  'responseGenerationMs',
-  'firstVisibleMs',
-  'totalMs',
-  'fallbackAttempts',
-]);
-
-function pickSafeStageTimings(raw?: SafeStageTimings): SafeStageTimings | undefined {
-  if (!raw || typeof raw !== 'object') return undefined;
-  const clean: SafeStageTimings = {};
-  let hasAny = false;
-  for (const key of SAFE_TIMING_KEYS) {
-    const val = raw[key];
-    if (typeof val === 'number' && Number.isFinite(val) && val >= 0) {
-      clean[key] = Math.round(val);
-      hasAny = true;
-    }
-  }
-  return hasAny ? clean : undefined;
-}
 
 export function createTraceId(): string {
   return `tr_${crypto.randomBytes(6).toString('hex')}`;
@@ -142,10 +87,6 @@ export function classifyErrorCategory(err: unknown): SafeErrorCategory {
   const status = extractSafeHttpStatus(err);
   const code = extractSafeErrorCode(err);
   const rawMessage = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
-  const causeCode =
-    err && typeof err === 'object' && 'cause' in err && (err as { cause?: { code?: unknown } }).cause
-      ? String((err as { cause?: { code?: unknown } }).cause?.code ?? '')
-      : '';
 
   if (code === 'EMPTY_MODEL_REPLY' || rawMessage === 'EMPTY_MODEL_REPLY') {
     return 'empty_model_reply';
@@ -162,25 +103,13 @@ export function classifyErrorCategory(err: unknown): SafeErrorCategory {
   ) {
     return /quota|per day|daily|balance/i.test(rawMessage) ? 'quota_exceeded' : 'rate_limited';
   }
-  if (status === 404 || code === 'PROVIDER_NOT_FOUND') {
-    return 'not_found';
-  }
   if (status === 503 || /high demand|unavailable/i.test(rawMessage)) {
     return 'service_unavailable';
   }
-  if (status === 408 || status === 504 || code === 'DEADLINE_EXCEEDED' || (err && typeof err === 'object' && 'name' in err && err.name === 'AbortError') || /timeout|timed out|deadline_exceeded/i.test(rawMessage)) {
+  if (status === 408 || status === 504 || (err && typeof err === 'object' && 'name' in err && err.name === 'AbortError') || /timeout|timed out|deadline_exceeded/i.test(rawMessage)) {
     return 'timeout';
   }
-  if (
-    code === 'UPSTREAM_NETWORK_ERROR' ||
-    /^(ECONNREFUSED|ENOTFOUND|ECONNRESET|EAI_AGAIN|ETIMEDOUT|EHOSTUNREACH|UND_ERR_CONNECT_TIMEOUT|UND_ERR_SOCKET)$/.test(
-      code || causeCode
-    ) ||
-    /fetch failed|network error|socket hang up/i.test(rawMessage)
-  ) {
-    return 'network_error';
-  }
-  if (status === 401 || status === 403 || code === 'PROVIDER_UNAUTHORIZED' || code === 'PROVIDER_FORBIDDEN') {
+  if (status === 401 || status === 403) {
     return 'auth_config';
   }
   if (status === 400 || status === 422 || /unsupported audio/i.test(rawMessage)) {
@@ -211,18 +140,8 @@ export function buildSafeErrorLogEntry(
     category: classifyErrorCategory(err),
   };
 
-  if (context.requestId && SAFE_REQUEST_ID_REGEX.test(context.requestId)) {
-    entry.requestId = context.requestId;
-  }
-  if (context.provider === 'khabeer' || context.provider === 'gemini') {
-    entry.provider = context.provider;
-  }
   if (context.model && SAFE_MODEL_REGEX.test(context.model)) {
     entry.model = context.model;
-  }
-  const safeTimings = pickSafeStageTimings(context.stageTimings);
-  if (safeTimings) {
-    entry.stageTimings = safeTimings;
   }
 
   return entry;
@@ -241,39 +160,4 @@ export function logSafeServerError(
     console.error(serialized);
   }
   return entry;
-}
-
-export function logSafeNasihOutcome(params: {
-  route: string;
-  operation: string;
-  outcome: 'ok' | 'aborted';
-  httpStatus: number;
-  traceId: string;
-  requestId?: string | null;
-  provider?: 'khabeer' | 'gemini';
-  model?: string;
-  stageTimings?: SafeStageTimings;
-}): void {
-  const entry: Record<string, unknown> = {
-    timestamp: new Date().toISOString(),
-    traceId: params.traceId,
-    route: params.route,
-    operation: params.operation,
-    outcome: params.outcome,
-    httpStatus: params.httpStatus,
-  };
-  if (params.requestId && SAFE_REQUEST_ID_REGEX.test(params.requestId)) {
-    entry.requestId = params.requestId;
-  }
-  if (params.provider === 'khabeer' || params.provider === 'gemini') {
-    entry.provider = params.provider;
-  }
-  if (params.model && SAFE_MODEL_REGEX.test(params.model)) {
-    entry.model = params.model;
-  }
-  const safeTimings = pickSafeStageTimings(params.stageTimings);
-  if (safeTimings) {
-    entry.stageTimings = safeTimings;
-  }
-  console.info(JSON.stringify(entry));
 }

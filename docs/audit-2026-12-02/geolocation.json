@@ -1,0 +1,57 @@
+{
+  "executedAt": "2026-12-02T15:25:59Z",
+  "mockGeolocation": true,
+  "physicalLocationVerified": false,
+  "results": [
+    {
+      "language": "ar",
+      "case": "error_1",
+      "status": "passed"
+    },
+    {
+      "language": "ar",
+      "case": "error_2",
+      "status": "passed"
+    },
+    {
+      "language": "ar",
+      "case": "error_3",
+      "status": "passed"
+    },
+    {
+      "language": "ar",
+      "case": "error_99",
+      "status": "passed"
+    },
+    {
+      "language": "ar",
+      "case": "success_after_failures",
+      "status": "passed"
+    },
+    {
+      "language": "en",
+      "case": "error_1",
+      "status": "passed"
+    },
+    {
+      "language": "en",
+      "case": "error_2",
+      "status": "passed"
+    },
+    {
+      "language": "en",
+      "case": "error_3",
+      "status": "passed"
+    },
+    {
+      "language": "en",
+      "case": "error_99",
+      "status": "passed"
+    },
+    {
+      "language": "en",
+      "case": "success_after_failures",
+      "status": "passed"
+    }
+  ]
+}

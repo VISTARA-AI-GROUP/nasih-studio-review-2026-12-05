@@ -1,5 +1,8 @@
+import { useDialog } from '../utils/useDialog.ts';
 import React, { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
+import { useCapabilities } from '../utils/useCapabilities.ts';
+import { SpeechQueue } from '../utils/speechQueue.ts';
 import { motion } from 'motion/react';
 import {
   AlertTriangle,
@@ -48,29 +51,10 @@ import {
   speakWithBrowserSpeech,
   stopBrowserSpeech,
 } from '../utils/browserSpeech.ts';
-import {
-  extractValidatedNasihReply,
-  formatNasihHttpErrorMessage,
-  getApiSessionToken,
-  safeApiFetch,
-} from '../utils/apiClient.ts';
-import {
-  DEFAULT_NASIH_CHAT_TIMEOUT_MS,
-  DEFAULT_NASIH_RESEARCH_TIMEOUT_MS,
-  resolveNasihTimeoutMs,
-  type NasihVoiceRecognitionLang,
-} from '../../shared/nasihPolicy.ts';
+import { extractValidatedNasihReply, getApiSessionToken, safeApiFetch } from '../utils/apiClient.ts';
 import { TRANSCRIPTION_CLIENT_TIMEOUT_MS } from '../../shared/transcriptionPolicy.ts';
 import { prepareTranscriptionAudio } from '../utils/transcriptionAudio.ts';
-import {
-  getNasihWelcomeText,
-  NASIH_WELCOME_ID,
-  normalizeNasihMessagesForLang,
-  readNasihRecovery,
-  saveNasihRecovery,
-  type PendingNasihRequest,
-} from '../utils/nasihRecovery.ts';
-import { consumeSseBuffer } from '../utils/nasihSse.ts';
+import { readNasihRecovery, saveNasihRecovery, type PendingNasihRequest } from '../utils/nasihRecovery.ts';
 
 interface NasihFloatingWidgetProps {
   lang: Lang;
@@ -78,6 +62,7 @@ interface NasihFloatingWidgetProps {
   accessTier: AccessTier;
   canPublish: boolean;
   isOpen: boolean;
+  showLauncher?: boolean;
   onOpenChange: (open: boolean) => void;
   pendingPrompt: string | null;
   onClearPendingPrompt: () => void;
@@ -189,6 +174,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
   accessTier,
   canPublish,
   isOpen,
+  showLauncher = true,
   onOpenChange,
   pendingPrompt,
   onClearPendingPrompt,
@@ -200,20 +186,30 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
   onRequestTierUpgrade,
   onOpenDiscoverValue,
 }) => {
+  const capabilities = useCapabilities();
+  const speechQueueRef = useRef<SpeechQueue | null>(null);
+  const voiceElementRef = useRef<HTMLAudioElement | null>(null);
+  const currentLangRef = useRef(lang); currentLangRef.current = lang;
+  const failedSpeechRef = useRef<{id: string; text: string} | null>(null);
   const [messages, setMessages] = useState<NasihMessage[]>([
     {
-      id: NASIH_WELCOME_ID,
+      id: 'welcome-nasih',
       role: 'nasih',
-      text: getNasihWelcomeText(lang),
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      text:
+        lang === 'ar'
+          ? 'أهلاً بك يا صديقي في «حاجاتي ومحتاجاتي»! أنا **ناصح**، مرشدك هنا خطوة بخطوة. يمكنك الكتابة أو التحدث معي صوتياً بالعربية أو الإنجليزية، وسأساعدك في وصف ما عندك أو ما تحتاجه والبحث في الفرص المسجلة — والقرار دائماً لك وحدك.'
+          : 'Welcome to Hagati & Mehtagati! I am **Nasih**, your friendly guide. Write or send a voice message in Arabic or English — I will help describe what you have or need, search registered opportunities. Every decision stays yours.',
+      timestamp: new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' }),
     },
   ]);
 
+  useEffect(() => {
+    setMessages(previous => previous.map(message => message.id === 'welcome-nasih' ? {...message,
+      text: lang === 'ar' ? 'أنا ناصح. نراجع فرصك وبدائلك، والقرار ليك.' : 'I’m Nasih. Let’s review your options. You decide.'} : message));
+  }, [lang]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState<string>('');
-  const [voiceStagePhase, setVoiceStagePhase] = useState<'transcribing' | 'preparing_reply' | ''>('');
-  const [voiceInputLang, setVoiceInputLang] = useState<NasihVoiceRecognitionLang>('auto');
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [playbackRate, setPlaybackRate] = useState<1 | 1.25 | 1.5>(1);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
@@ -229,13 +225,6 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
   const [lastFailedRequest, setLastFailedRequest] = useState<(PendingNasihRequest & {
     images?: AttachedNasihImage[];
   }) | null>(null);
-  const [lastFailedVoice, setLastFailedVoice] = useState<{
-    base64: string;
-    mimeType: string;
-    audioUrl: string;
-    durationSec: number;
-    recognitionLang: NasihVoiceRecognitionLang;
-  } | null>(null);
   const [recoveryScope, setRecoveryScope] = useState<string | null>(null);
   const [recoveryLoading, setRecoveryLoading] = useState(true);
   const [recoveryNotice, setRecoveryNotice] = useState<string | null>(null);
@@ -245,6 +234,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
   const [locatingGps, setLocatingGps] = useState(false);
   const [attachedImages, setAttachedImages] = useState<AttachedNasihImage[]>([]);
   const [cameraModalOpen, setCameraModalOpen] = useState(false);
+  useDialog(isOpen, () => onOpenChange(false));
   const [draftPrices, setDraftPrices] = useState<Record<string, string>>({});
   const [draftEdits, setDraftEdits] = useState<
     Record<string, { title?: string; description?: string }>
@@ -277,52 +267,29 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
   const sendMessageRef = useRef<typeof sendMessage | null>(null);
   const activeRequestAbortRef = useRef<AbortController | null>(null);
   const userCancelledAbortRef = useRef<boolean>(false);
-  const transcribeAbortRef = useRef<AbortController | null>(null);
-  const userCancelledTranscribeRef = useRef<boolean>(false);
-  const retryVoiceTranscribeRef = useRef<
-    ((params: {
-      base64: string;
-      mimeType: string;
-      audioUrl: string;
-      durationSec: number;
-      recognitionLang: NasihVoiceRecognitionLang;
-    }) => Promise<void>) | null
-  >(null);
   const rateLimitCooldownUntilRef = useRef<number>(0);
-  const langRef = useRef<Lang>(lang);
-  const voiceInputLangRef = useRef<NasihVoiceRecognitionLang>(voiceInputLang);
 
   attachedImagesRef.current = attachedImages;
-  langRef.current = lang;
-  voiceInputLangRef.current = voiceInputLang;
-
-  useEffect(() => {
-    setMessages((prev) => normalizeNasihMessagesForLang(prev, lang));
-  }, [lang]);
 
   useEffect(() => {
     let cancelled = false;
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 5000);
-    const activeLang = langRef.current;
-    void safeApiFetch<{ scope: string }>('/api/nasih/context', { signal: controller.signal }, activeLang).then((result) => {
+    void safeApiFetch<{ scope: string }>('/api/nasih/context', { signal: controller.signal }, lang).then((result) => {
       if (cancelled) return;
-      const latestLang = langRef.current;
       const scope = result.data?.scope;
       if (!result.ok || !scope || !/^[a-f0-9]{64}$/.test(scope)) {
-        setRecoveryNotice(latestLang === 'ar' ? 'تعذر تفعيل الحفظ المؤقت. احتفظ بنسخة من طلبك قبل تحديث الصفحة.' : 'Temporary recovery is unavailable. Copy your request before refreshing.');
+        setRecoveryNotice(lang === 'ar' ? 'تعذر تفعيل الحفظ المؤقت. احتفظ بنسخة من طلبك قبل تحديث الصفحة.' : 'Temporary recovery is unavailable. Copy your request before refreshing.');
         return;
       }
-      const recovered = readNasihRecovery(scope, latestLang);
+      const recovered = readNasihRecovery(scope);
       if (recovered) {
-        if (recovered.messages.length) {
-          setMessages(normalizeNasihMessagesForLang(recovered.messages, latestLang));
-        }
+        if (recovered.messages.length) setMessages(recovered.messages);
         setInput(recovered.input);
         pendingRecoveryRef.current = recovered.pending;
         if (recovered.pending) {
           setLastFailedRequest(recovered.pending);
-          setErrorBanner(latestLang === 'ar' ? 'استعدنا الطلب السابق. راجعه ثم أعد المحاولة؛ لم يُرسل تلقائياً.' : 'Previous request restored. Review it, then retry; it was not sent automatically.');
+          setErrorBanner(lang === 'ar' ? 'استعدنا الطلب السابق. راجعه ثم أعد المحاولة؛ لم يُرسل تلقائياً.' : 'Previous request restored. Review it, then retry; it was not sent automatically.');
         }
       }
       setRecoveryScope(scope);
@@ -337,7 +304,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
     if (recoveryScope && !saveNasihRecovery(recoveryScope, messages, input, pendingRecoveryRef.current)) {
       setRecoveryNotice(lang === 'ar' ? 'المتصفح منع الحفظ المؤقت. احتفظ بنسخة من طلبك قبل تحديث الصفحة.' : 'Browser storage is unavailable. Copy your request before refreshing.');
     }
-  }, [recoveryScope, messages, input, lastFailedRequest, isLoading, lang]);
+  }, [recoveryScope, messages, input, lastFailedRequest, isLoading]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -445,6 +412,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
   };
 
   const stopAllAudio = () => {
+    speechQueueRef.current?.cancel();
     voiceGenerationRef.current += 1;
     ttsAbortRef.current?.abort();
     ttsAbortRef.current = null;
@@ -540,8 +508,8 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
             ? `لا يوجد صوت ${result.langTag.startsWith('ar') ? 'عربي' : 'إنجليزي'} متاح في المتصفح. أضف صوتاً مناسباً من إعدادات الجهاز ثم أعد فتح المتصفح.`
             : `No ${result.langTag.startsWith('ar') ? 'Arabic' : 'English'} voice is available in this browser. Add a matching device voice, then reopen the browser.`
           : lang === 'ar'
-            ? 'تعذر بدء النطق. اضغط «استمع لناصح» لتشغيل الرد يدوياً.'
-            : 'Speech did not start. Tap Listen to Nasih to play the reply manually.'
+            ? 'تعذر بدء صوت الجهاز. راجع إذن الصوت والصوت المثبت للغة في إعدادات الجهاز؛ تقدر تكمل بالنص.'
+            : 'Device speech did not start. Check sound permissions and install a voice for this language in your device settings; you can continue using text.'
       );
       return false;
     }
@@ -552,6 +520,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
   const applyPlaybackRate = (rate: 1 | 1.25 | 1.5) => {
     setPlaybackRate(rate);
     playbackRateRef.current = rate;
+    if (voiceElementRef.current) voiceElementRef.current.playbackRate = rate;
     if (audioRef.current) {
       audioRef.current.playbackRate = rate;
     } else if (activeBrowserSpeechRef.current) {
@@ -610,100 +579,46 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
     }
   };
 
-  const playNasihVoice = async (
-    msgId: string,
-    text: string,
-    cachedBase64?: string,
-    spokenLang?: Lang
-  ) => {
-    if (speakingMsgId === msgId) {
-      stopAllAudio();
-      return;
-    }
-    stopAllAudio();
-    setVoiceNotice(null);
-    const generation = voiceGenerationRef.current;
-    let fallbackStarted = false;
-    const fallback = async () => {
-      if (fallbackStarted || generation !== voiceGenerationRef.current) return;
-      fallbackStarted = true;
-      await startBrowserFallbackSpeech(msgId, text, spokenLang, generation);
-    };
-
-    try {
-      let base64 = cachedBase64;
-      if (!base64) {
-        // Allow the provider's bounded voice-generation attempts to finish.
-        if (Date.now() < primaryTtsCooldownUntilRef.current) {
-          await fallback();
-          return;
-        }
-
-        setTtsLoadingId(msgId);
-        const ttsController = new AbortController();
-        ttsAbortRef.current = ttsController;
-        const ttsFastTimer = window.setTimeout(() => ttsController.abort(), 20_000);
-        const ttsRes = await safeApiFetch<{ audioBase64?: string | null; fallbackToBrowserSpeech?: boolean }>(
-          '/api/nasih/tts',
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: ttsController.signal,
-            body: JSON.stringify({ text, lang: spokenLang || lang }),
-          },
-          spokenLang || lang
-        );
-        window.clearTimeout(ttsFastTimer);
-        if (ttsAbortRef.current === ttsController) ttsAbortRef.current = null;
-        if (generation !== voiceGenerationRef.current) return;
-        if (!ttsRes.ok || !ttsRes.data?.audioBase64) {
-          if (ttsRes.status === 429) primaryTtsCooldownUntilRef.current = Date.now() + 60_000;
-          else if (ttsRes.status === 408) primaryTtsCooldownUntilRef.current = Date.now() + 30_000;
-          else if (ttsRes.data?.fallbackToBrowserSpeech) primaryTtsCooldownUntilRef.current = Date.now() + 5 * 60_000;
-          setTtsLoadingId(null);
-          await fallback();
-          return;
-        }
-
-        base64 = ttsRes.data.audioBase64;
-        setMessages((prev) =>
-          prev.map((m) => (m.id === msgId ? { ...m, audioBase64: base64 } : m))
-        );
-      }
-
-      const binaryStr = window.atob(base64);
-      const bytes = new Uint8Array(binaryStr.length);
-      for (let i = 0; i < binaryStr.length; i++) {
-        bytes[i] = binaryStr.charCodeAt(i);
-      }
-      const wavBlob = new Blob([bytes], { type: 'audio/wav' });
-      const blobUrl = URL.createObjectURL(wavBlob);
-
-      const audio = new Audio(blobUrl);
-      audio.playbackRate = playbackRateRef.current;
-      audioRef.current = audio;
-      setSpeakingMsgId(msgId);
-      audio.onended = () => {
-        URL.revokeObjectURL(blobUrl);
-        if (generation !== voiceGenerationRef.current) return;
-        setSpeakingMsgId(null);
-        audioRef.current = null;
-      };
-      audio.onerror = () => {
-        URL.revokeObjectURL(blobUrl);
-        if (generation !== voiceGenerationRef.current) return;
-        audioRef.current = null;
-        void fallback();
-      };
-      await audio.play();
-    } catch {
-      if (generation !== voiceGenerationRef.current) return;
-      // Use a matching device voice when provider audio is unavailable.
-      setTtsLoadingId(null);
-      await fallback();
-    } finally {
-      if (generation === voiceGenerationRef.current) setTtsLoadingId(null);
-    }
+  const getVoiceElement = () => {
+    if (!voiceElementRef.current) voiceElementRef.current = new Audio();
+    voiceElementRef.current.playbackRate = playbackRateRef.current;
+    return voiceElementRef.current;
+  };
+  const getSpeechQueue = () => {
+    if (!speechQueueRef.current) speechQueueRef.current = new SpeechQueue({
+      audio: getVoiceElement,
+      loading: setTtsLoadingId,
+      speaking: setSpeakingMsgId,
+      fetchAudio: async (text, spokenLang, signal) => {
+        const response = await safeApiFetch<{ audioBase64?: string; mimeType?: string }>('/api/nasih/tts', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
+          body: JSON.stringify({ text, lang: spokenLang }),
+        }, spokenLang);
+        if (!response.ok || !response.data?.audioBase64) throw new Error('VOICE_UNAVAILABLE');
+        return { audioBase64: response.data.audioBase64, mimeType: response.data.mimeType === 'audio/mpeg' ? 'audio/mpeg' : 'audio/wav' };
+      },
+      failure: (id, text) => {
+        failedSpeechRef.current = {id, text};
+        setVoiceNotice(currentLangRef.current === 'ar'
+          ? 'الصوت مش متاح دلوقتي. النص موجود؛ تقدر تعيد محاولة الصوت أو تختار صوت الجهاز من الزر التالي.'
+          : 'Voice is unavailable right now. Your text is preserved. Retry voice, or choose device voice below.');
+      },
+      complete: (id, chunks) => {
+        setMessages(previous => previous.map(message => message.id === id ? {...message, audioChunks: chunks,
+          ...(chunks.length === 1 ? {audioBase64: chunks[0].audioBase64, audioMimeType: chunks[0].mimeType} : {})} : message));
+      },
+    });
+    return speechQueueRef.current;
+  };
+  const playNasihVoice = async (msgId: string, text: string, cachedBase64?: string, spokenLang?: Lang, cachedMimeType?: 'audio/wav' | 'audio/mpeg') => {
+    if (speakingMsgId === msgId) { stopAllAudio(); return; }
+    if (!capabilities.ttsConfigured) { await startBrowserFallbackSpeech(msgId, text, spokenLang); return; }
+    stopAllAudio(); setVoiceNotice(null);
+    const queue = getSpeechQueue();
+    const cached = messages.find(message => message.id === msgId)?.audioChunks;
+    if (cached?.length || cachedBase64) {
+      await queue.replay(msgId, spokenLang || lang, cached || [{audioBase64: cachedBase64!, mimeType: cachedMimeType || 'audio/wav'}]);
+    } else { queue.begin(msgId, spokenLang || lang); queue.append(text, true); }
   };
 
   const cancelActiveChatRequest = () => {
@@ -712,16 +627,10 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
     activeRequestAbortRef.current.abort();
   };
 
-  const cancelActiveTranscribeRequest = () => {
-    if (!transcribeAbortRef.current) return;
-    userCancelledTranscribeRef.current = true;
-    transcribeAbortRef.current.abort();
-  };
-
   const sendMessage = async (
     overrideText?: string,
     forceVoiceReply = false,
-    voiceMeta?: { audioUrl: string; durationSec: number; detectedLang?: Lang; transcribeMs?: number },
+    voiceMeta?: { audioUrl: string; durationSec: number; detectedLang?: Lang },
     retryOptions?: {
       skipAppendUser?: boolean;
       retryImages?: AttachedNasihImage[];
@@ -738,6 +647,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
     if (!trimmed && imagesToSend.length === 0) return;
     if (isLoading || activeRequestAbortRef.current) return;
     if (recoveryLoading) return;
+    stopAllAudio();
     if (retryOptions?.recovery?.hasImages && !retryOptions.retryImages?.length) {
       setInput(trimmed);
       setErrorBanner(lang === 'ar' ? 'تم حفظ النص فقط. أعد إرفاق الصور وأرسل الطلب بعد مراجعته.' : 'Only the text was saved. Reattach the photos and review before sending.');
@@ -757,7 +667,6 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
 
     setErrorBanner(null);
     setLastFailedRequest(null);
-    setLastFailedVoice(null);
 
     const coordsToSend = overrideCoords || effectiveUserCoords;
 
@@ -770,11 +679,6 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
         : imagesToSend.length > 1
           ? `Sent ${imagesToSend.length} photos of the same item to inspect details and research possible value and options.`
           : 'Sent a photo to inspect details and research its possible value and options.');
-
-    // If the user retried a failed voice/restored message whose text was kept in the composer input, clear it now.
-    if (retryOptions?.skipAppendUser && input.trim() === messageText) {
-      setInput('');
-    }
 
     let historyMessages = messages;
     if (retryOptions?.skipAppendUser) {
@@ -795,7 +699,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
         id: `u-${Date.now()}`,
         role: 'user',
         text: messageText,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' }),
         imagePreview: imagesToSend[0]?.previewUrl,
         imagePreviews: imagesToSend.length > 0 ? imagesToSend.map((img) => img.previewUrl) : undefined,
         userAudioUrl: voiceMeta?.audioUrl,
@@ -807,59 +711,35 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
       setAttachedImages([]);
     }
 
-    setVoiceStagePhase(voiceMeta ? 'preparing_reply' : '');
     setLoadingPhase(
-      voiceMeta
+      imagesToSend.length > 0
         ? lang === 'ar'
-          ? 'المرحلة 2/2: تم تحويل الصوت إلى نص — جارٍ إعداد الرد...'
-          : 'Step 2/2: Speech transcribed — preparing reply...'
-        : imagesToSend.length > 0
-          ? lang === 'ar'
-            ? 'ناصح يحلل الصور المرفقة ويجهز ردك...'
-            : 'Nasih is analyzing attached photos...'
-          : lang === 'ar'
-            ? 'ناصح يجهز الإجابة والبحث المحلي...'
-            : 'Nasih is searching and preparing your reply...'
+          ? 'ناصح يحلل الصور المرفقة ويجهز ردك...'
+          : 'Nasih is analyzing attached photos...'
+        : lang === 'ar'
+          ? 'ناصح يجهز الإجابة والبحث المحلي...'
+          : 'Nasih is searching and preparing your reply...'
     );
     setIsLoading(true);
 
-    const makeFreshRequestId = () =>
+    const requestId = retryOptions?.recovery?.requestId || (
       typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
         ? `req_${crypto.randomUUID()}`
-        : `req_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        : `req_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`);
 
-    let requestId = retryOptions?.recovery?.requestId || makeFreshRequestId();
-    let requestBodyPayload = retryOptions?.recovery?.body;
-
-    if (requestBodyPayload) {
-      try {
-        const parsedRecoveredBody = JSON.parse(requestBodyPayload) as Record<string, unknown>;
-        if (parsedRecoveredBody && parsedRecoveredBody.lang !== lang) {
-          requestId = makeFreshRequestId();
-          parsedRecoveredBody.lang = lang;
-          parsedRecoveredBody.requestId = requestId;
-          requestBodyPayload = JSON.stringify(parsedRecoveredBody);
-        }
-      } catch {
-        requestBodyPayload = undefined;
-      }
-    }
-
-    if (!requestBodyPayload) {
-      requestBodyPayload = JSON.stringify({
-        requestId,
-        message: messageText,
-        history: historyPayload,
-        lang,
-        userLatLng: coordsToSend,
-        imageBase64: imagesToSend[0]?.base64,
-        imageMimeType: imagesToSend[0]?.mimeType,
-        images:
-          imagesToSend.length > 0
-            ? imagesToSend.map(({ base64, mimeType }) => ({ base64, mimeType }))
-            : undefined,
-      });
-    }
+    const requestBodyPayload = retryOptions?.recovery?.body || JSON.stringify({
+      requestId,
+      message: messageText,
+      history: historyPayload,
+      lang: voiceMeta?.detectedLang || lang,
+      userLatLng: coordsToSend,
+      imageBase64: imagesToSend[0]?.base64,
+      imageMimeType: imagesToSend[0]?.mimeType,
+      images:
+        imagesToSend.length > 0
+          ? imagesToSend.map(({ base64, mimeType }) => ({ base64, mimeType }))
+          : undefined,
+    });
 
     const nasihMsgId = retryOptions?.recovery?.assistantId || `n-${crypto.randomUUID()}`;
     const pendingRequest: PendingNasihRequest = {
@@ -870,23 +750,10 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
     if (recoveryScope) saveNasihRecovery(recoveryScope, recoveryMessages, overrideText ? input : '', pendingRequest);
     // Retrying replaces the partial assistant reply, while retaining one user question.
     if (retryOptions?.recovery) setMessages((prev) => prev.filter((m) => m.id !== nasihMsgId));
-
-    const wantsExtendedResearch =
-      imagesToSend.length > 0 ||
-      /(بحث|اسعار|أسعار|سعر|قارن|قيمة|خريطة|اقرب|أقرب|ورش|search|price|market|compare|map|near|repair)/i.test(
-        messageText
-      );
-    const chatTimeoutMs = resolveNasihTimeoutMs(
-      (import.meta as { env?: Record<string, unknown> }).env?.VITE_NASIH_CHAT_TIMEOUT_MS,
-      wantsExtendedResearch ? DEFAULT_NASIH_RESEARCH_TIMEOUT_MS : DEFAULT_NASIH_CHAT_TIMEOUT_MS,
-      10_000,
-      120_000
-    );
-
     const abortController = new AbortController();
     userCancelledAbortRef.current = false;
     activeRequestAbortRef.current = abortController;
-    const timeoutId = window.setTimeout(() => abortController.abort(), chatTimeoutMs);
+    const timeoutId = window.setTimeout(() => abortController.abort(), 22_000);
     let streamMessageCreated = false;
     let streamCompleted = false;
     let streamOpened = false;
@@ -901,7 +768,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
             id: nasihMsgId,
             role: 'nasih',
             text: '',
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            timestamp: new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' }),
             isStreaming: true,
           };
           return [...prev, updater(base)];
@@ -935,10 +802,28 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
         const decoder = new TextDecoder();
         let buffer = '';
 
-        const processEvents = (events: Array<{ event: string; data: unknown }>) => {
-          for (const item of events) {
-            const evName = item.event;
-            const parsed = (item.data ?? {}) as any;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split('\n\n');
+          buffer = frames.pop() ?? '';
+
+          for (const frame of frames) {
+            const lines = frame.split('\n');
+            let evName = 'message';
+            const dataLines: string[] = [];
+            for (const line of lines) {
+              if (line.startsWith('event:')) evName = line.slice(6).trim();
+              else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
+            }
+            if (dataLines.length === 0) continue;
+            let parsed: any;
+            try {
+              parsed = JSON.parse(dataLines.join('\n'));
+            } catch {
+              continue;
+            }
 
             if (evName === 'meta') {
               upsertStreamMsg((m) => ({
@@ -947,6 +832,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                 safetyBanner: typeof parsed.safetyBanner === 'string' ? parsed.safetyBanner : undefined,
                 matchedListings: parsed.matchedListings,
                 recommendations: Array.isArray(parsed.recommendations) ? parsed.recommendations : undefined,
+                  potentialOpportunities: Array.isArray(parsed.potentialOpportunities) ? parsed.potentialOpportunities : undefined,
                 matchStatus: parsed.matchStatus,
                 isStreaming: true,
               }));
@@ -959,6 +845,11 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                 mapsSources: Array.isArray(parsed.mapsSources) ? parsed.mapsSources : undefined,
               }));
             } else if (evName === 'delta' && typeof parsed.textChunk === 'string') {
+              if (capabilities.ttsConfigured && (autoSpeak || forceVoiceReply)) {
+                const queue = getSpeechQueue();
+                if (!queue.isTurn(nasihMsgId)) queue.begin(nasihMsgId, voiceMeta?.detectedLang || lang);
+                queue.append(parsed.textChunk);
+              }
               if (parsed.textChunk.trim().length > 0) {
                 streamHasMeaningfulDelta = true;
               }
@@ -976,10 +867,6 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                   : parsed.draft
                     ? [parsed.draft]
                     : undefined;
-              const mergedTimings =
-                typeof voiceMeta?.transcribeMs === 'number'
-                  ? { ...(parsed.timings || {}), transcribeMs: voiceMeta.transcribeMs }
-                  : parsed.timings;
               upsertStreamMsg((m) => ({
                 ...m,
                 text: typeof parsed.reply === 'string' && parsed.reply.trim() ? parsed.reply : m.text,
@@ -989,6 +876,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                 safetyBanner: parsed.safetyBanner,
                 matchedListings: parsed.matchedListings,
                 recommendations: Array.isArray(parsed.recommendations) ? parsed.recommendations : undefined,
+                  potentialOpportunities: Array.isArray(parsed.potentialOpportunities) ? parsed.potentialOpportunities : undefined,
                 matchStatus: parsed.matchStatus,
                 mapsSources: parsed.mapsSources,
                 placesStatus: parsed.placesStatus,
@@ -1011,13 +899,14 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                   Array.isArray(parsed.toolsUsed) && parsed.toolsUsed.length > 0
                     ? parsed.toolsUsed
                     : undefined,
-                timings: mergedTimings,
+                timings: parsed.timings,
               }));
 
               const spokenText =
                 typeof parsed.reply === 'string' && parsed.reply.trim() ? parsed.reply : '';
-              if ((autoSpeak || forceVoiceReply) && spokenText) {
-                void playNasihVoice(nasihMsgId, spokenText, undefined, lang);
+              if (capabilities.ttsConfigured && (autoSpeak || forceVoiceReply) && spokenText) {
+                if (speechQueueRef.current?.isTurn(nasihMsgId)) speechQueueRef.current.finish();
+                else void playNasihVoice(nasihMsgId, spokenText, undefined, voiceMeta?.detectedLang);
               }
             } else if (evName === 'error') {
               const retrySec = Number(parsed.retryAfterSec);
@@ -1025,32 +914,9 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                 rateLimitCooldownUntilRef.current =
                   Date.now() + Math.min(3600, Math.ceil(retrySec)) * 1000;
               }
-              const errStatus = Number(parsed.status) || 0;
-              const errCode = typeof parsed.code === 'string' ? parsed.code : null;
-              const errText =
-                typeof parsed.error === 'string'
-                  ? parsed.error
-                  : lang === 'ar'
-                    ? 'تعذر إتمام البث المباشر للرد. يرجى الضغط على «إعادة المحاولة».'
-                    : 'Stream error while preparing the reply. Please tap Retry.';
-              throw new Error(formatNasihHttpErrorMessage(errStatus, lang, errText, errCode));
+              throw new Error(typeof parsed.error === 'string' ? parsed.error : 'Stream error');
             }
           }
-        };
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) {
-            const tail = decoder.decode();
-            const flushed = consumeSseBuffer(buffer, tail, true);
-            buffer = flushed.remainingBuffer;
-            processEvents(flushed.events);
-            break;
-          }
-          const chunkText = decoder.decode(value, { stream: true });
-          const consumed = consumeSseBuffer(buffer, chunkText, false);
-          buffer = consumed.remainingBuffer;
-          processEvents(consumed.events);
         }
 
         if (!streamCompleted && !abortController.signal.aborted) {
@@ -1065,6 +931,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
           );
         }
       } else if (
+        streamRes.status === 404 ||
         streamRes.status === 405 ||
         streamRes.status === 501 ||
         (streamRes.ok && !ct.includes('text/event-stream'))
@@ -1073,34 +940,26 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
         shouldAllowChatFallback = !abortController.signal.aborted;
       } else {
         const retryHeader = streamRes.headers.get('Retry-After');
-        const rawErrText = await streamRes.text().catch(() => '');
-        let errJson: { error?: string; retryAfterSec?: number; code?: string } = {};
-        try {
-          const parsedErr = rawErrText.trim() ? JSON.parse(rawErrText) : null;
-          if (parsedErr && typeof parsedErr === 'object') {
-            errJson = parsedErr as typeof errJson;
-          }
-        } catch {
-          // Proxy may return HTML/text on 502/504/404; fall back to status mapping below.
+        const errJson = (await streamRes.json().catch(() => ({}))) as {
+          error?: string;
+          retryAfterSec?: number;
+          code?: string;
+        };
+        const retrySec =
+          Number(errJson.retryAfterSec) || (retryHeader ? Number(retryHeader) : 0);
+        if (streamRes.status === 429 && Number.isFinite(retrySec) && retrySec > 0) {
+          rateLimitCooldownUntilRef.current =
+            Date.now() + Math.min(3600, Math.ceil(retrySec)) * 1000;
         }
-        if (streamRes.status === 404 && errJson.code !== 'PROVIDER_NOT_FOUND') {
-          shouldAllowChatFallback = !abortController.signal.aborted;
-        } else {
-          const retrySec =
-            Number(errJson.retryAfterSec) || (retryHeader ? Number(retryHeader) : 0);
-          if (streamRes.status === 429 && Number.isFinite(retrySec) && retrySec > 0) {
-            rateLimitCooldownUntilRef.current =
-              Date.now() + Math.min(3600, Math.ceil(retrySec)) * 1000;
-          }
-          if (streamRes.status === 409 && errJson.code === 'DUPLICATE_REQUEST_COMPLETED') {
-            // The identical POST retrieves a completed receipt without another model call.
-            shouldAllowChatFallback = true;
-          } else {
-            throw new Error(
-              formatNasihHttpErrorMessage(streamRes.status, lang, errJson.error, errJson.code)
-            );
-          }
-        }
+        if (streamRes.status === 409 && errJson.code === 'DUPLICATE_REQUEST_COMPLETED') {
+          // The identical POST retrieves a completed receipt without another model call.
+          shouldAllowChatFallback = true;
+        } else throw new Error(
+          errJson.error ||
+            (lang === 'ar'
+              ? 'تعذر إرسال الطلب حالياً. يرجى المحاولة بعد لحظات.'
+              : 'Could not send your request right now. Please try again shortly.')
+        );
       }
 
       if (!streamCompleted && shouldAllowChatFallback && !streamOpened && !abortController.signal.aborted) {
@@ -1108,6 +967,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
           reply?: string;
           matchedListings?: ListingItem[];
           recommendations?: NasihMatchRecommendation[];
+          potentialOpportunities?: NasihMatchRecommendation[];
           matchStatus?: NasihMatchStatus;
           mapsSources?: NasihMessage['mapsSources'];
           placesStatus?: NasihPlacesSearchStatus;
@@ -1136,7 +996,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
             signal: abortController.signal,
             body: requestBodyPayload,
           },
-          lang
+          voiceMeta?.detectedLang || lang
         );
         const validated = extractValidatedNasihReply(chatRes, lang);
         if (!validated.ok) {
@@ -1154,19 +1014,16 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
             : data.draft
               ? [data.draft]
               : undefined;
-        const mergedTimings =
-          typeof voiceMeta?.transcribeMs === 'number'
-            ? { ...(data.timings || {}), transcribeMs: voiceMeta.transcribeMs }
-            : data.timings;
         const nasihMsg: NasihMessage = {
           id: nasihMsgId,
           role: 'nasih',
           text: replyText,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          timestamp: new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' }),
           isEmergency: Boolean(data.isEmergency),
           safetyBanner: data.safetyBanner,
           matchedListings: data.matchedListings,
           recommendations: Array.isArray(data.recommendations) ? data.recommendations : undefined,
+          potentialOpportunities: Array.isArray(data.potentialOpportunities) ? data.potentialOpportunities : undefined,
           matchStatus: data.matchStatus,
           mapsSources: data.mapsSources,
           placesStatus: data.placesStatus,
@@ -1184,12 +1041,12 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
           drafts: responseDrafts,
           toolsUsed:
             Array.isArray(data.toolsUsed) && data.toolsUsed.length > 0 ? data.toolsUsed : undefined,
-          timings: mergedTimings,
+          timings: data.timings,
         };
         setMessages((prev) => [...prev, nasihMsg]);
 
-        if (autoSpeak || forceVoiceReply) {
-          void playNasihVoice(nasihMsgId, nasihMsg.text, undefined, lang);
+        if (capabilities.ttsConfigured && (autoSpeak || forceVoiceReply)) {
+          void playNasihVoice(nasihMsgId, nasihMsg.text, undefined, voiceMeta?.detectedLang);
         }
       }
     } catch (err) {
@@ -1205,11 +1062,6 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
         } else {
           setMessages((prev) => prev.filter((m) => m.id !== nasihMsgId));
         }
-      }
-
-      // If voice transcription extracted text before the reply step failed, preserve it in input too.
-      if (voiceMeta && messageText && !input.trim()) {
-        setInput(messageText);
       }
 
       if (wasUserCancelled) {
@@ -1229,8 +1081,8 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
         });
         const errMsg = wasAborted
           ? lang === 'ar'
-            ? 'انتهت مهلة انتظار الرد وتم إيقاف الطلب. يرجى الضغط على «إعادة المحاولة».'
-            : 'The reply timed out and the request was cancelled. Please tap Retry.'
+            ? 'استغرق الرد وقتاً أطول من المعتاد وتم إيقافه تلقائياً. يرجى الضغط على «إعادة المحاولة».'
+            : 'The reply timed out. Please tap Retry.'
           : ((err as Error)?.message || '').trim();
         setErrorBanner(
           errMsg ||
@@ -1247,7 +1099,6 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
       userCancelledAbortRef.current = false;
       setIsLoading(false);
       setLoadingPhase('');
-      setVoiceStagePhase('');
     }
   };
   sendMessageRef.current = sendMessage;
@@ -1320,161 +1171,6 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
         if (e.data.size > 0) chunksRef.current.push(e.data);
       };
 
-      const transcribeAndSendAudio = async (params: {
-        base64: string;
-        mimeType: string;
-        audioUrl: string;
-        durationSec: number;
-        recognitionLang: NasihVoiceRecognitionLang;
-      }) => {
-        const activeUiLang = langRef.current;
-        const remainingCooldownMs = rateLimitCooldownUntilRef.current - Date.now();
-        if (remainingCooldownMs > 0) {
-          const waitSec = Math.max(1, Math.ceil(remainingCooldownMs / 1000));
-          setLastFailedVoice(params);
-          setErrorBanner(
-            activeUiLang === 'ar'
-              ? `يرجى الانتظار ${waitSec} ثانية قبل إعادة المحاولة احتراماً لحد الخدمة.`
-              : `Please wait ${waitSec}s before retrying to respect the service rate limit.`
-          );
-          return;
-        }
-
-        setErrorBanner(null);
-        setLastFailedVoice(null);
-        setVoiceStagePhase('transcribing');
-        setIsTranscribing(true);
-
-        const voiceReqId =
-          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-            ? `voc_${crypto.randomUUID()}`
-            : `voc_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-        const transcribeAbort = new AbortController();
-        userCancelledTranscribeRef.current = false;
-        transcribeAbortRef.current = transcribeAbort;
-        const transcribeTimer = window.setTimeout(() => transcribeAbort.abort(), TRANSCRIPTION_CLIENT_TIMEOUT_MS);
-
-        try {
-          let transcribeRes: Awaited<
-            ReturnType<
-              typeof safeApiFetch<{
-                transcript?: string;
-                detectedLang?: Lang;
-                transcribeMs?: number;
-                retryAfterSec?: number;
-              }>
-            >
-          >;
-          try {
-            transcribeRes = await safeApiFetch<{
-              transcript?: string;
-              detectedLang?: Lang;
-              transcribeMs?: number;
-              retryAfterSec?: number;
-            }>(
-              '/api/nasih/transcribe',
-              {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'X-Nasih-Request-Id': voiceReqId,
-                },
-                signal: transcribeAbort.signal,
-                body: JSON.stringify({
-                  requestId: voiceReqId,
-                  audioBase64: params.base64,
-                  mimeType: params.mimeType,
-                  lang: activeUiLang,
-                  recognitionLang: params.recognitionLang,
-                }),
-              },
-              activeUiLang
-            );
-          } finally {
-            window.clearTimeout(transcribeTimer);
-            if (transcribeAbortRef.current === transcribeAbort) {
-              transcribeAbortRef.current = null;
-            }
-          }
-
-          if (!transcribeRes.ok || !transcribeRes.data) {
-            if (userCancelledTranscribeRef.current) {
-              setErrorBanner(
-                activeUiLang === 'ar'
-                  ? 'تم إيقاف تحويل الصوت إلى نص بناءً على طلبك.'
-                  : 'Voice transcription cancelled.'
-              );
-              return;
-            }
-            const retrySec = Number(transcribeRes.data?.retryAfterSec);
-            if (transcribeRes.status === 429 && Number.isFinite(retrySec) && retrySec > 0) {
-              rateLimitCooldownUntilRef.current =
-                Date.now() + Math.min(3600, Math.ceil(retrySec)) * 1000;
-            }
-            setLastFailedVoice(params);
-            if (transcribeAbort.signal.aborted || transcribeRes.status === 408 || transcribeRes.status === 504) {
-              throw new Error(
-                activeUiLang === 'ar'
-                  ? 'انتهت مهلة تحويل الصوت إلى نص. جرب الضغط على «إعادة المحاولة» أو إرسال تسجيل أقصر.'
-                  : 'Voice transcription timed out. Please tap Retry or try a shorter recording.'
-              );
-            }
-            throw new Error(
-              transcribeRes.error ||
-                (activeUiLang === 'ar'
-                  ? 'تعذر تحويل الصوت إلى نص. يرجى الضغط على «إعادة المحاولة».'
-                  : 'Voice transcription failed. Please tap Retry.')
-            );
-          }
-
-          const transcript = String(transcribeRes.data.transcript || '').trim();
-          const detectedLang: Lang = transcribeRes.data.detectedLang === 'en' ? 'en' : 'ar';
-
-          if (!transcript) {
-            setErrorBanner(
-              activeUiLang === 'ar'
-                ? 'لم أسمع كلاماً واضحاً في التسجيل، جرب التحدث قرب الميكروفون.'
-                : 'No clear speech was detected — please try speaking closer to the microphone.'
-            );
-            return;
-          }
-
-          setIsTranscribing(false);
-          const activeSendMessage = sendMessageRef.current ?? sendMessage;
-          await activeSendMessage(transcript, true, {
-            audioUrl: params.audioUrl,
-            durationSec: params.durationSec,
-            detectedLang,
-            transcribeMs:
-              typeof transcribeRes.data.transcribeMs === 'number'
-                ? transcribeRes.data.transcribeMs
-                : undefined,
-          });
-        } catch (err) {
-          const latestUiLang = langRef.current;
-          if (userCancelledTranscribeRef.current) {
-            setErrorBanner(
-              latestUiLang === 'ar'
-                ? 'تم إيقاف تحويل الصوت إلى نص بناءً على طلبك.'
-                : 'Voice transcription cancelled.'
-            );
-          } else {
-            const rawMsg = ((err as Error)?.message || '').trim();
-            setErrorBanner(
-              rawMsg ||
-                (latestUiLang === 'ar'
-                  ? 'تعذر معالجة الرسالة الصوتية. يرجى الضغط على «إعادة المحاولة».'
-                  : 'Could not process voice message. Please tap Retry.')
-            );
-          }
-        } finally {
-          userCancelledTranscribeRef.current = false;
-          setIsTranscribing(false);
-          setVoiceStagePhase((prev) => (prev === 'transcribing' ? '' : prev));
-        }
-      };
-      retryVoiceTranscribeRef.current = transcribeAndSendAudio;
-
       recorder.onstop = async () => {
         const durationSec = Math.max(1, recordingSecRef.current);
         cleanupRecorderResources();
@@ -1497,7 +1193,6 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
         }
 
         const localAudioUrl = URL.createObjectURL(blob);
-        setVoiceStagePhase('transcribing');
         setIsTranscribing(true);
         try {
           const transcriptionAudio = await prepareTranscriptionAudio(blob);
@@ -1511,22 +1206,58 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
             reader.readAsDataURL(transcriptionAudio);
           });
 
-          await transcribeAndSendAudio({
-            base64,
-            mimeType: transcriptionAudio.type,
+          const transcribeAbort = new AbortController();
+          const transcribeTimer = window.setTimeout(() => transcribeAbort.abort(), TRANSCRIPTION_CLIENT_TIMEOUT_MS);
+          let transcribeRes: Awaited<
+            ReturnType<typeof safeApiFetch<{ transcript?: string; detectedLang?: Lang }>>
+          >;
+          try {
+            transcribeRes = await safeApiFetch<{
+              transcript?: string;
+              detectedLang?: Lang;
+            }>(
+              '/api/nasih/transcribe',
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal: transcribeAbort.signal,
+                body: JSON.stringify({ audioBase64: base64, mimeType: transcriptionAudio.type }),
+              },
+              lang
+            );
+          } finally {
+            window.clearTimeout(transcribeTimer);
+          }
+          if (!transcribeRes.ok || !transcribeRes.data) {
+            throw new Error(transcribeRes.error || 'Transcription failed');
+          }
+
+          const transcript = String(transcribeRes.data.transcript || '').trim();
+          const detectedLang: Lang = transcribeRes.data.detectedLang === 'en' ? 'en' : 'ar';
+
+          if (!transcript) {
+            setErrorBanner(
+              lang === 'ar'
+                ? 'لم أسمع كلاماً واضحاً في التسجيل، جرب التحدث قرب الميكروفون.'
+                : 'No clear speech was detected — please try speaking closer to the microphone.'
+            );
+            return;
+          }
+
+          const activeSendMessage = sendMessageRef.current ?? sendMessage;
+          await activeSendMessage(transcript, true, {
             audioUrl: localAudioUrl,
             durationSec,
-            recognitionLang: voiceInputLangRef.current,
+            detectedLang,
           });
         } catch (err) {
-          const activeUiLang = langRef.current;
-          setIsTranscribing(false);
-          setVoiceStagePhase((prev) => (prev === 'transcribing' ? '' : prev));
           setErrorBanner(
-            activeUiLang === 'ar'
-              ? `تعذر تجهيز المقطع الصوتي: ${(err as Error).message}`
-              : `Could not prepare audio recording: ${(err as Error).message}`
+            lang === 'ar'
+              ? `تعذر إرسال الرسالة الصوتية: ${(err as Error).message}`
+              : `Could not process voice message: ${(err as Error).message}`
           );
+        } finally {
+          setIsTranscribing(false);
         }
       };
 
@@ -1700,7 +1431,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
         ?.text.trim() ||
       '';
 
-    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const nowTime = new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
     if (!contextText) {
       setMessages((prev) => [
         ...prev,
@@ -1750,7 +1481,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
               : /(مستعمل|used|مكسور|عطل)/i.test(contextText)
                 ? 'used_good'
                 : 'unspecified',
-            governorate: lang === 'ar' ? 'القاهرة' : 'Cairo',
+            governorate: 'القاهرة',
             currency: 'EGP',
             isPrivateDraft: true,
           }),
@@ -1769,7 +1500,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
               (lang === 'ar'
                 ? 'تعذر فحص مقارنات السوق الآن. لا نولّد أسعاراً من الذاكرة — يمكنك فتح صفحة «اكتشف القيمة» أو تحديد قيمتك بنفسك.'
                 : 'Could not verify market comparables right now. We never fabricate prices — you can open Discover Value or set your own price.'),
-            timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            timestamp: new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' }),
           },
         ]);
         return;
@@ -1796,7 +1527,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
           role: 'nasih',
           text: summaryText,
           valuationResult: val,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          timestamp: new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
     } finally {
@@ -1804,12 +1535,12 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
     }
   };
 
-  const quickPrompts = lang === 'ar' ? QUICK_PROMPTS_AR : QUICK_PROMPTS_EN;
+  const quickPrompts = (lang === 'ar' ? QUICK_PROMPTS_AR : QUICK_PROMPTS_EN).filter((_, index) => index < 2 || capabilities.mapsConfigured && capabilities.placesConfigured);
 
   return (
     <>
       {/* Animated & Draggable Floating Nasih Launcher Button */}
-      {!isOpen && (
+      {!isOpen && showLauncher && (
         <motion.div
           drag
           dragMomentum={false}
@@ -1840,11 +1571,11 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
           >
             <div className="h-9 w-9 overflow-hidden rounded-full border border-sky-400/50 bg-[#050C18] shrink-0">
               <img
-                src="/assets/aistudio/nasih-logo_a233c6f5.png"
-                alt={lang === 'ar' ? 'ناصح — قرار بذكاء' : 'Nasih — Smart Decision'}
+                src="/assets/identity/nasih-logo.png"
+                alt="ناصح — قرار بذكاء"
                 referrerPolicy="no-referrer"
                 draggable={false}
-                className="h-full w-full object-cover pointer-events-none select-none"
+                className="h-full w-full object-contain pointer-events-none select-none"
               />
             </div>
             <div className="text-start select-none">
@@ -1873,33 +1604,33 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
           <aside
             role="dialog"
             aria-label={lang === 'ar' ? 'المساعد الذكي ناصح' : 'Nasih AI Assistant'}
-            className={`fixed bottom-0 sm:bottom-4 z-[60] flex h-[min(88dvh,640px)] max-h-[calc(100dvh-0.5rem)] sm:max-h-[calc(100dvh-2rem)] inset-x-0 sm:inset-x-auto w-full sm:w-[440px] max-w-full flex-col overflow-hidden sm:rounded-2xl border border-slate-700/80 bg-white shadow-2xl ${
+            className={`fixed bottom-0 sm:bottom-4 z-[60] flex h-[min(88dvh,640px)] max-h-[calc(100dvh-0.5rem)] sm:max-h-[calc(100dvh-2rem)] inset-x-0 sm:inset-x-auto w-full sm:w-[min(40vw,620px)] sm:min-w-[380px] max-w-full flex-col overflow-hidden sm:rounded-2xl border border-slate-700/80 bg-white shadow-2xl ${
               lang === 'ar' ? 'sm:left-5' : 'sm:right-5'
             }`}
           >
             {/* Header (always pinned inside viewport) */}
-            <div className="shrink-0 flex items-center justify-between gap-2 bg-[#071121] px-4 py-3 text-white">
+            <div data-nasih-panel-header="true" className="shrink-0 flex items-center justify-between gap-2 bg-[#071121] px-4 py-3 text-white">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="h-9 w-9 overflow-hidden rounded-full border border-sky-400/40 bg-[#050C18] shrink-0">
                   <img
-                    src="/assets/aistudio/nasih-logo_a233c6f5.png"
-                    alt={lang === 'ar' ? 'ناصح' : 'Nasih'}
+                    src="/assets/identity/nasih-logo.png"
+                    alt="ناصح"
                     referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain"
                   />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-bold truncate">
+                  <div className="text-sm font-bold leading-snug whitespace-normal">
                     {lang === 'ar' ? 'ناصح — قرار بذكاء' : 'Nasih — Smart Decision'}
                   </div>
-                  <div className="text-[11px] text-sky-300 truncate">
+                  <div className="text-[11px] text-sky-300 leading-snug whitespace-normal">
                     {speakingMsgId
                       ? lang === 'ar'
                         ? 'ناصح يتحدث الآن...'
                         : 'Nasih is speaking...'
                       : lang === 'ar'
-                        ? 'بحث عالمي حي · صوت وصور · خرائط جوجل · فرص المنصة'
-                        : 'Live Global Search · Voice & Photos · Maps · Matches'}
+                        ? 'نراجع البدائل، والقرار ليك.'
+                        : 'Compare options. You decide.'}
                   </div>
                 </div>
               </div>
@@ -1923,6 +1654,8 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                 </button>
                 <button
                   type="button"
+                  data-nasih-auto-voice
+                  aria-pressed={autoSpeak}
                   onClick={() => {
                     const next = !autoSpeak;
                     setAutoSpeak(next);
@@ -2025,7 +1758,6 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
               setMessages([]);
               setInput('');
               setLastFailedRequest(null);
-              setLastFailedVoice(null);
               setErrorBanner(null);
               setVoiceNotice(null);
             }} className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-[11px] text-slate-700 disabled:opacity-50">
@@ -2152,14 +1884,14 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                   )}
 
                   {/* Grounded In-Platform Recommendations (R2 Source of Truth) */}
-                  {msg.recommendations && msg.recommendations.length > 0 ? (
+                  {(msg.recommendations?.length || msg.potentialOpportunities?.length) ? (
                     <div className="mt-3 space-y-2 border-t border-slate-100 pt-2.5">
                       <div className="text-[11px] font-semibold text-slate-600">
                         {lang === 'ar'
                           ? 'ترشيحات موثقة من مقدمين مسجلين داخل المنصة:'
                           : 'Grounded Recommendations from Registered Platform Providers:'}
                       </div>
-                      {msg.recommendations.slice(0, 3).map((rec) => (
+                      {[...(msg.recommendations || []), ...(msg.potentialOpportunities || [])].slice(0, 3).map((rec) => (
                         <div
                           key={rec.listingId}
                           className="rounded-lg border border-slate-200 bg-slate-50/80 p-2.5 space-y-1.5"
@@ -2167,6 +1899,9 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                           <div className="flex items-start justify-between gap-2">
                             <div className="text-xs font-bold text-slate-900 line-clamp-2">
                               {lang === 'ar' ? rec.item.titleAr : rec.item.titleEn}
+                              {rec.isDemoData && <span data-demo-badge className="ms-2 text-[10px] text-amber-800">{lang === 'ar' ? 'بيانات تجريبية' : 'Demo data'}</span>}
+                              <a className="ms-2 underline" href={`#listing/${rec.listingId}`}>{rec.listingId}</a>
+                              {rec.matchConfidence === 'potential' && <p className="text-[11px] text-amber-800">{lang === 'ar' ? rec.matchReasonAr : rec.matchReasonEn}</p>}
                             </div>
                             <span className="font-mono-num text-[10px] font-semibold text-slate-500 shrink-0">
                               #{rec.listingId}
@@ -2776,7 +2511,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                         <button
                           type="button"
                           disabled={ttsLoadingId === msg.id}
-                          onClick={() => void playNasihVoice(msg.id, msg.text, msg.audioBase64)}
+                          onClick={() => void playNasihVoice(msg.id, msg.text, msg.audioBase64, undefined, msg.audioMimeType)}
                           className="inline-flex items-center gap-1 font-semibold text-sky-700 hover:text-sky-900 transition-colors"
                         >
                           {ttsLoadingId === msg.id ? (
@@ -2792,8 +2527,8 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                                 ? 'إيقاف الصوت'
                                 : 'Stop Voice'
                               : lang === 'ar'
-                                ? 'استمع لناصح'
-                                : 'Listen'}
+                                ? (capabilities.ttsConfigured ? 'استمع لناصح' : 'صوت الجهاز')
+                                : (capabilities.ttsConfigured ? 'Listen' : 'Device voice')}
                           </span>
                         </button>
                       </div>
@@ -2804,10 +2539,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
             ))}
 
             {isLoading && (
-              <div
-                data-nasih-voice-stage={voiceStagePhase || undefined}
-                className="flex items-center justify-between gap-2 text-xs text-slate-500"
-              >
+              <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
                 <div className="flex items-center gap-2 min-w-0">
                   <Loader2 className="h-4 w-4 animate-spin text-sky-700 shrink-0" />
                   <span className="truncate">
@@ -2828,22 +2560,13 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
             )}
 
             {isTranscribing && (
-              <div data-nasih-voice-stage="transcribing" className="flex items-center justify-between gap-2 text-xs text-amber-800">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Loader2 className="h-4 w-4 animate-spin shrink-0" />
-                  <span className="truncate">
-                    {lang === 'ar'
-                      ? 'المرحلة 1/2: جارٍ تحويل الصوت إلى نص...'
-                      : 'Step 1/2: Transcribing voice to text...'}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={cancelActiveTranscribeRequest}
-                  className="shrink-0 rounded-md border border-amber-300 bg-white px-2 py-0.5 text-[11px] font-medium text-amber-900 hover:bg-amber-100 transition-colors"
-                >
-                  {lang === 'ar' ? 'إيقاف' : 'Stop'}
-                </button>
+              <div className="flex items-center gap-2 text-xs text-amber-800">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>
+                  {lang === 'ar'
+                    ? 'جارٍ تحويل رسالتك الصوتية بأمان...'
+                    : 'Securely transcribing your voice message...'}
+                </span>
               </div>
             )}
 
@@ -2871,27 +2594,22 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
             <div ref={messagesEndRef} />
           </div>
 
+          {/* Truthful runtime state; device speech is opt-in only. */}
+          {!capabilities.ttsConfigured && <div role="status" data-voice-disabled className="border-t bg-slate-50 px-3.5 py-2 text-xs text-slate-700">{lang === 'ar' ? 'الصوت غير مفعّل في هذه النسخة؛ الردود نصية. صوت الجهاز اختياري.' : 'Voice is not enabled in this build; replies are text only. Device voice is optional.'}</div>}
           {/* Error banner */}
           {recoveryNotice && <div role="status" className="border-t border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">{recoveryNotice}</div>}
           {voiceNotice && (
             <div role="status" data-nasih-voice-notice="true" className="border-t border-amber-200 bg-amber-50 px-3.5 py-2 text-xs text-amber-900">
               {voiceNotice}
+              {failedSpeechRef.current && capabilities.ttsConfigured && <button data-nasih-voice-retry disabled={ttsLoadingId !== null} className="ms-2 underline disabled:opacity-50" onClick={() => { const failed=failedSpeechRef.current; if(failed) void playNasihVoice(failed.id, messages.find(m => m.id === failed.id)?.text || failed.text); }}>{lang === 'ar' ? 'إعادة محاولة الصوت' : 'Retry voice'}</button>}
+              {failedSpeechRef.current && <button className="ms-2 underline" onClick={() => { const failed=failedSpeechRef.current; if(failed) void startBrowserFallbackSpeech(failed.id, messages.find(m => m.id === failed.id)?.text || failed.text); }}>{lang === 'ar' ? 'جرّب صوت الجهاز' : 'Try device voice'}</button>}
             </div>
           )}
           {errorBanner && (
             <div className="border-t border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800 flex items-center justify-between gap-2">
               <span className="line-clamp-2 flex-1">{errorBanner}</span>
               <div className="flex items-center gap-1.5 shrink-0">
-                {lastFailedVoice && !isTranscribing && !isLoading && (
-                  <button
-                    type="button"
-                    onClick={() => void retryVoiceTranscribeRef.current?.(lastFailedVoice)}
-                    className="rounded-md bg-rose-700 px-2 py-1 text-[11px] font-semibold text-white hover:bg-rose-800 transition-colors whitespace-nowrap"
-                  >
-                    {lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}
-                  </button>
-                )}
-                {!lastFailedVoice && lastFailedRequest && !isLoading && (
+                {lastFailedRequest && !isLoading && (
                   <button
                     type="button"
                     onClick={() =>
@@ -2922,7 +2640,6 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                   onClick={() => {
                     setErrorBanner(null);
                     setLastFailedRequest(null);
-                    setLastFailedVoice(null);
                   }}
                 >
                   <X className="h-3.5 w-3.5" />
@@ -3090,26 +2807,10 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500">
-                <span className="truncate">
-                  {lang === 'ar'
-                    ? 'ناصح يرشدك فقط ولا يوافق أو يدفع بدلاً منك · لا تشارك رقم بطاقة أو رمز تحقق.'
-                    : 'Nasih guides only and never accepts or pays for you · Never share card or OTP codes.'}
-                </span>
-                <label className="inline-flex items-center gap-1 shrink-0 font-medium text-slate-600">
-                  <span>{lang === 'ar' ? 'لغة الصوت:' : 'Voice input:'}</span>
-                  <select
-                    data-nasih-voice-lang="true"
-                    value={voiceInputLang}
-                    onChange={(e) => setVoiceInputLang(e.target.value as NasihVoiceRecognitionLang)}
-                    aria-label={lang === 'ar' ? 'لغة التعرف على التسجيل الصوتي' : 'Voice recognition language'}
-                    className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 focus:border-slate-500 focus:outline-none"
-                  >
-                    <option value="auto">{lang === 'ar' ? 'تلقائي' : 'Auto'}</option>
-                    <option value="ar">{lang === 'ar' ? 'العربية' : 'Arabic'}</option>
-                    <option value="en">{lang === 'ar' ? 'English' : 'English'}</option>
-                  </select>
-                </label>
+              <div className="text-[10px] text-slate-500 text-center">
+                {lang === 'ar'
+                  ? 'ناصح يرشدك فقط ولا يوافق أو يدفع بدلاً منك · لا تشارك رقم بطاقة أو رمز تحقق هنا.'
+                  : 'Nasih guides only and never accepts or pays for you · Never share ID, card, or OTP codes here.'}
               </div>
             </form>
           )}

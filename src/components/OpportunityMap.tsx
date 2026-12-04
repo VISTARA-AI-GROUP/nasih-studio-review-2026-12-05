@@ -29,6 +29,7 @@ import {
 import type { DoorType, Lang, ListingItem, MeetingVenue, TrackType } from '../types.ts';
 import { hasCoordinates } from '../utils/geography.ts';
 import { geolocationErrorMessage, LOCATION_REQUEST_OPTIONS } from '../utils/geolocation.ts';
+import { ViewErrorBoundary } from './ViewErrorBoundary.tsx';
 
 type MapCategoryFilter = 'all' | 'goods' | 'services';
 type MapDoorFilter = 'all' | DoorType;
@@ -172,6 +173,10 @@ const RoutesPolylineController: React.FC<{
       fields: ['path', 'distanceMeters', 'durationMillis', 'viewport', 'legs'],
     };
 
+    if (typeof (routesLib as any)?.Route?.computeRoutes !== 'function') {
+      onResult(null, 'Route calculation is unavailable / حساب المسار غير متاح حالياً.', false);
+      return;
+    }
     (routesLib.Route as any)
       .computeRoutes(request)
       .then(({ routes }: { routes: any[] }) => {
@@ -323,7 +328,7 @@ const ListingPinMarker: React.FC<{
             </p>
             {item.valueNebu !== null && (
               <div className="mt-1.5 font-mono-num text-xs font-semibold text-amber-800">
-                {item.valueNebu.toLocaleString()} {lang === 'ar' ? 'نبو (جنيه)' : 'Nebu (EGP)'}
+                {item.valueNebu.toLocaleString()} {lang === 'ar' ? 'نبو' : 'Nebu'}
               </div>
             )}
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
@@ -529,7 +534,20 @@ export const OpportunityMap: React.FC<OpportunityMapProps> = ({
   userCoords,
   onAskNasih,
 }) => {
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+  const [apiKey, setApiKey] = useState<string | null>(null);
+  const [mapFailed, setMapFailed] = useState(false);
+  const [mapAttempt, setMapAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    setApiKey(null); setMapFailed(false);
+    fetch('/api/runtime-config', { signal: controller.signal }).then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(data => {
+      if (!controller.signal.aborted) setApiKey(data.mapsConfigured === true && typeof data.browserMapsKey === 'string' ? data.browserMapsKey : null);
+    }).catch(() => { if (!controller.signal.aborted) setMapFailed(true); });
+    const fail = () => setMapFailed(true);
+    window.addEventListener('gmp-auth-failed', fail);
+    window.addEventListener('gmp-quota-exceeded', fail);
+    return () => { controller.abort(); window.removeEventListener('gmp-auth-failed', fail); window.removeEventListener('gmp-quota-exceeded', fail); };
+  }, [mapAttempt]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [layerFilter, setLayerFilter] = useState<'all' | 'listings' | 'venues'>('all');
   const [categoryFilter, setCategoryFilter] = useState<MapCategoryFilter>('all');
@@ -1155,13 +1173,14 @@ export const OpportunityMap: React.FC<OpportunityMapProps> = ({
             </div>
           </aside>
 
-          {apiKey ? (
+          {apiKey && !mapFailed ? (
             <div className="h-[540px] w-full">
-              <APIProvider
+              <ViewErrorBoundary resetKey={String(mapAttempt)} lang={lang}><APIProvider
                 apiKey={apiKey}
                 libraries={['marker', 'routes']}
                 language={lang}
                 region="EG"
+                onError={() => setMapFailed(true)}
               >
                 <GoogleMap
                   mapId="DEMO_MAP_ID"
@@ -1268,21 +1287,22 @@ export const OpportunityMap: React.FC<OpportunityMapProps> = ({
                     />
                   )}
                 </GoogleMap>
-              </APIProvider>
+              </APIProvider></ViewErrorBoundary>
             </div>
           ) : (
-            <div className="flex h-[540px] flex-col items-center justify-center p-8 text-center bg-slate-50">
+            <div data-map-fallback className="flex h-[540px] flex-col items-center justify-center p-8 text-center bg-slate-50">
               <MapPin className="h-10 w-10 text-amber-700" />
               <h3 className="mt-3 text-base font-bold text-slate-900">
                 {lang === 'ar'
-                  ? 'خريطة جوجل جاهزة عند توفر المفتاح'
-                  : 'Google Maps Ready Once API Key Is Active'}
+                  ? 'الخريطة غير متاحة الآن'
+                  : 'Map is unavailable right now'}
               </h3>
               <p className="mt-1 max-w-md text-sm text-slate-600">
                 {lang === 'ar'
                   ? 'يمكنك تصفح قائمة المواقع والمسافات المحسوبة مجاوراً أو سؤال ناصح عن أقرب الفرص.'
                   : 'Browse the distance-sorted locations alongside or ask Nasih for the nearest opportunities.'}
               </p>
+              <button onClick={() => setMapAttempt(value => value + 1)} className="mt-3 underline">{lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}</button>
             </div>
           )}
         </div>

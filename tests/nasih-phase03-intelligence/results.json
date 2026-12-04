@@ -1,7 +1,7 @@
 {
   "phase": "PHASE_03_INTELLIGENCE_MATCHING_AND_RESEARCH",
-  "executedAt": "2026-12-03T11:04:52.100Z",
-  "baseUrl": "http://127.0.0.1:28032",
+  "executedAt": "2026-12-01T17:21:44.660Z",
+  "baseUrl": "http://127.0.0.1:42255",
   "totalTests": 20,
   "passed": 20,
   "failed": 0,
@@ -12,7 +12,7 @@
       "title": "Server issues signed hm_gsid guest cookie on /api/data and isolates dedup caches between guests sharing an IP",
       "category": "session_and_dedup",
       "status": "passed",
-      "durationMs": 54,
+      "durationMs": 47,
       "details": {
         "guestCookiesIssued": true,
         "distinctGsid": true,
@@ -36,7 +36,7 @@
       "title": "Multi-provider failover halts within MAX_MODEL_INVOCATIONS_PER_REQUEST (<=4) and stops quota-exhausted provider",
       "category": "session_and_dedup",
       "status": "passed",
-      "durationMs": 34,
+      "durationMs": 69,
       "details": {
         "invokedCount": 4,
         "modelUsed": "g1"
@@ -47,7 +47,7 @@
       "title": "Detects MSA Arabic, Egyptian dialect, English, and mixed code-switching accurately",
       "category": "intent_and_language",
       "status": "passed",
-      "durationMs": 9,
+      "durationMs": 13,
       "details": {
         "msa": "web_research",
         "eg": "كهربائي سيارات",
@@ -75,7 +75,7 @@
       "title": "Photo attached with local repair query routes to local_service (local_service_repair), NOT forced to web_research",
       "category": "intent_and_language",
       "status": "passed",
-      "durationMs": 19,
+      "durationMs": 18,
       "details": {
         "mode": "local_service",
         "imagePurpose": "local_service_repair",
@@ -98,7 +98,7 @@
       "title": "Flags needsClarification with concise question when location or valuation item details are missing",
       "category": "intent_and_language",
       "status": "passed",
-      "durationMs": 2,
+      "durationMs": 1,
       "details": {
         "missingLocClarification": "missing_location",
         "vagueValClarification": "missing_item_details"
@@ -109,7 +109,7 @@
       "title": "Recognizes spare time, rideshare seats, skills, consulting, and space/capacity without fabricating offers",
       "category": "matching_and_geo",
       "status": "passed",
-      "durationMs": 25,
+      "durationMs": 41,
       "details": {
         "rideMatches": [
           "lst-106"
@@ -122,7 +122,7 @@
       "title": "An isolated available tutor fixture matches Greater Cairo and Sheikh Zayed; Cairo Governorate requires disclosed geographic relaxation, and the real architect is never recommended as a tutor",
       "category": "matching_and_geo",
       "status": "passed",
-      "durationMs": 32,
+      "durationMs": 36,
       "details": {
         "greaterCairoConfirmed": [
           "fixture-zayed-maths"
@@ -141,7 +141,7 @@
       "title": "Strict domain compatibility blocks unrelated suggestions across automotive, fine art, nursing, and printing",
       "category": "matching_and_geo",
       "status": "passed",
-      "durationMs": 19,
+      "durationMs": 20,
       "details": {
         "artMatches": 0,
         "carMatches": 0
@@ -152,7 +152,7 @@
       "title": "Circle discovery surfaces compatible multi-party circles while respecting guest/non-KYC anonymisation",
       "category": "matching_and_geo",
       "status": "passed",
-      "durationMs": 36,
+      "durationMs": 40,
       "details": {
         "guestCircles": [
           "الدائرة الثلاثية #201: تعليم + صيانة + غسالة"
@@ -179,7 +179,7 @@
       "title": "Wraps external snippets inside untrusted XML boundary against prompt injection and discloses search failure without inventing URLs",
       "category": "research_and_grounding",
       "status": "passed",
-      "durationMs": 31,
+      "durationMs": 25,
       "details": {
         "sanitizedInjectionTagCount": 2
       }
@@ -200,7 +200,7 @@
       "title": "Differentiates image purpose (opportunity_discovery vs valuation_research) and keeps draft valueNebu null when unverified",
       "category": "research_and_grounding",
       "status": "passed",
-      "durationMs": 15,
+      "durationMs": 14,
       "details": {
         "swapPurpose": "opportunity_discovery",
         "valPurpose": "valuation_research",
@@ -212,7 +212,7 @@
       "title": "Rejects unsupported/missing audio MIME types with HTTP 400 UNSUPPORTED_AUDIO_FORMAT both in unit validator and live /api/nasih/transcribe",
       "category": "safety_draft_and_audio",
       "status": "passed",
-      "durationMs": 19,
+      "durationMs": 20,
       "details": {
         "rejectedMimes": [
           "audio/flac",
@@ -227,7 +227,7 @@
       "title": "Medical symptom query enforces non-diagnostic system boundary and never routes symptom questions to Places without facility request",
       "category": "safety_draft_and_audio",
       "status": "passed",
-      "durationMs": 6,
+      "durationMs": 7,
       "details": {
         "intentKind": "medical_guidance",
         "executionMode": "standard_chat"
@@ -250,7 +250,7 @@
       "title": "Preserves Level 0 guest RBAC/scoping and accurately reports mapsGrounding.activeInRuntime=false in /api/nasih/provider-status",
       "category": "safety_draft_and_audio",
       "status": "passed",
-      "durationMs": 18,
+      "durationMs": 24,
       "details": {
         "mapsGroundingActiveInRuntime": false,
         "guestBoundariesIntact": true

@@ -75,7 +75,7 @@ const NEAR_ME_RE =
   /(قريب مني|اقرب|أقرب|بالقرب مني|جنبي|حولي|موقعي الحالي|موقعي|near me|nearby|closest|around me|my location|current location)/i;
 
 const GREETING_RE =
-  /^(?:مرحبا|مرحباً|اهلا|أهلا|أهلاً|اهلاً|السلام عليكم|وعليكم السلام|ازيك|إزيك|ازي حضرتك|أخبارك|صباح الخير|مساء الخير|شكرا|شكراً|تمام|حاضر|يسعد صباحك|يسعد مساك|hello|hi|hey|good morning|good evening|thanks|thank you|ok|okay)(?:\s+(?:يا\s+)?(?:ناصح|nasih|عامل\s+(?:ايه|إيه)|النهاردة|النهارده|how\s+are\s+you|there))*(?:[\s،,!.؟?]*)$/i;
+  /^(?:مرحبا|مرحباً|اهلا|أهلا|أهلاً|اهلاً|السلام عليكم|وعليكم السلام|ازيك|إزيك|ازي حضرتك|أخبارك|صباح الخير|مساء الخير|شكرا|شكراً|تمام|حاضر|يسعد صباحك|يسعد مساك|hello|hi|hey|good morning|good evening|thanks|thank you|ok|okay)(?:[\s،,!.؟?]*)$/i;
 
 const PLATFORM_INQUIRY_RE =
   /(إزاي|ازاي|كيف|تطبيق|منصة|استفيد|أستفيد|شرح|حاجاتي|محتاجاتي|نبو|رصيد|محفظ|ضمان|وبوتي|ماعت|دائرتي|شحن المحفظة|تحويل نبو|فكره|فكرة|مين انت|من أنت|بتعمل ايه|بتعمل إيه|how does|how to use|what is|about the app|nebu|wallet|waboti|maat|escrow)/i;

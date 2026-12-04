@@ -262,7 +262,7 @@ export interface NasihDraft {
   unlockIdeasEn: string[];
 }
 
-export type NasihMatchStatus = 'matched' | 'awaiting_match' | 'general_guidance';
+export type NasihMatchStatus = 'matched' | 'conditional' | 'awaiting_match' | 'general_guidance';
 
 export interface NasihMatchRecommendation {
   listingId: string;
@@ -311,18 +311,14 @@ export interface NasihResolvedLocation {
 }
 
 export interface NasihStageTimings {
-  transcribeMs?: number;
-  modelDiscoveryMs?: number;
   intentRoutingMs?: number;
   internalMatchingMs?: number;
   locationResolutionMs?: number;
   externalSearchMs?: number;
   visionExtractionMs?: number;
-  firstTokenMs?: number;
   responseGenerationMs?: number;
   firstVisibleMs?: number;
   totalMs?: number;
-  fallbackAttempts?: number;
   apiCallsCount?: number;
   apiCallsBreakdown?: {
     model: number;
@@ -344,6 +340,7 @@ export type NasihPlacesSearchStatus =
 export type NasihWebSearchStatus = 'used' | 'not_needed' | 'failed' | 'unavailable';
 
 export interface NasihMessage {
+  potentialOpportunities?: NasihMatchRecommendation[];
   id: string;
   role: 'user' | 'nasih';
   text: string;
@@ -374,6 +371,8 @@ export interface NasihMessage {
   valuationResult?: ValuationRecord;
   toolsUsed?: string[];
   audioBase64?: string;
+  audioMimeType?: 'audio/wav' | 'audio/mpeg';
+  audioChunks?: Array<{ audioBase64: string; mimeType: 'audio/wav' | 'audio/mpeg' }>;
 }
 
 export interface PlatformSnapshot {

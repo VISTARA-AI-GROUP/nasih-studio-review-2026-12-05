@@ -1,0 +1,130 @@
+{
+  "verifiedAtUtc": "2026-12-04T22:55:33.423646+00:00",
+  "sourceCommit": "9ccb98383f54d94b0d076f738247c7cd1e325ac1",
+  "snapshotCommit": "2eda23b6e13f7c694764a45dc875e364e2961fc2",
+  "sourceCi": {
+    "runId": 47439198221,
+    "conclusion": "success"
+  },
+  "localChecks": [
+    {
+      "check": "types",
+      "exitCode": 0
+    },
+    {
+      "check": "build",
+      "exitCode": 0
+    },
+    {
+      "check": "original66",
+      "exitCode": 0
+    },
+    {
+      "check": "judge-core",
+      "exitCode": 0
+    },
+    {
+      "check": "azure-http",
+      "exitCode": 0
+    },
+    {
+      "check": "browser",
+      "exitCode": 0
+    }
+  ],
+  "counts": {
+    "core": 33,
+    "azureHttp": 10,
+    "original": 66
+  },
+  "browser": {
+    "checks": [
+      {
+        "language": "ar",
+        "device": "mobile",
+        "routes": 11,
+        "noKeyMapsRequests": 0,
+        "uncaughtErrors": [],
+        "voiceState": "explicitly disabled"
+      },
+      {
+        "language": "ar",
+        "device": "desktop",
+        "routes": 11,
+        "noKeyMapsRequests": 0,
+        "uncaughtErrors": [],
+        "voiceState": "explicitly disabled"
+      },
+      {
+        "language": "en",
+        "device": "mobile",
+        "routes": 11,
+        "noKeyMapsRequests": 0,
+        "uncaughtErrors": [],
+        "voiceState": "explicitly disabled"
+      },
+      {
+        "language": "en",
+        "device": "desktop",
+        "routes": 11,
+        "noKeyMapsRequests": 0,
+        "uncaughtErrors": [],
+        "voiceState": "explicitly disabled"
+      },
+      {
+        "invalidMapsLoader": "isolated",
+        "uncaughtErrors": []
+      },
+      {
+        "studioFrameOrigin": "allowed in isolated fixture",
+        "untrustedFrameOrigin": "blocked",
+        "realStudioLoginTested": false
+      },
+      {
+        "language": "ar",
+        "voiceRetry": "passed",
+        "delayedAudioMs": 3100,
+        "ttsRequests": 3,
+        "chatRequests": 0,
+        "playback": "controlled events; no physical audio claim"
+      },
+      {
+        "language": "en",
+        "voiceRetry": "passed",
+        "delayedAudioMs": 3100,
+        "ttsRequests": 4,
+        "chatRequests": 0,
+        "playback": "controlled events; no physical audio claim"
+      }
+    ],
+    "providers": "disabled; no paid calls"
+  },
+  "runtimeMatchesCanonical": true,
+  "reviewOnlyDifferences": [
+    "AGENTS.md",
+    "STUDIO-REVIEW-IDENTITY.json",
+    "docs/RESUME-STATE.md",
+    "docs/STUDIO-REVIEW-2026-12-05.md",
+    "metadata.json"
+  ],
+  "logSha256": {
+    "original66.log": "4e3536e084bd56a5f226b51c830b6360f2e0d4a4c9e8e99ccdb1f041d6f4b0b0",
+    "types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "browser.log": "e602064bfd93b2acc0f174c42da35ed3b9d9fdded692f8dde6586f40e367309d",
+    "judge-core.log": "7f163c6fd2ea27944528c2404b89e0021512a08e98e90c633529669633610ffe",
+    "build.log": "f98f7af183babb7ac45d02e0da9c2b8a60145b8159f32f6cb3e6e19644ed881d",
+    "azure-http.log": "53eca5c779b65f4e6e8f6c117ec159518132440ad92fe91c420ced90fefd891f"
+  },
+  "bundleSha256": {
+    "index.es-BviPYhya.js": "cdf05488f154145b77bd2e0e246397377251a83b42f6a0ca595c13e7f60ed86b",
+    "index-w3zfoCAq.js": "002b286cea4d5b48f5b943e0b08e0156cf19acfb1147ce6b179dd3cb849ee9d5",
+    "purify.es-BQJV6A36.js": "a30f30f0883b4933296bcaba69293b2c628258d4ec8f242f8cd59e0d6bbda010",
+    "html2canvas-D8RUSBRP.js": "33e06d2167096b7caef2864c7861523688555ba21373f0ac78e9f0e0e27b024c"
+  },
+  "limitations": [
+    "Google AI Studio has not yet pulled or run this commit.",
+    "Natural Egyptian and English voice has not been auditioned with live voice credentials.",
+    "Live Maps API authorization is not verified.",
+    "No public publication or canonical production merge."
+  ]
+}

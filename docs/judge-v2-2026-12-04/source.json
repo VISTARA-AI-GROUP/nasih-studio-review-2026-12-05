@@ -1,0 +1,13 @@
+{
+  "sourceName": "NASIH_Codex_Fix_List_EN_v2_2026-12-04-c8388cf3 copy.docx",
+  "sha256": "6ca778694152f59dcb423a460eac384a6a9d022b95e8cb4ea764c486769db172",
+  "baseCommit": "5306a25313755552f1fa3124fea6bed4b6669f67",
+  "liveAuditOrigin": "https://hagati-mehtagati-v2.ai.studio",
+  "liveJsAsset": "/assets/index-CXTqjypr.js",
+  "liveTutor": {
+    "id": "lst-102",
+    "valueNebu": 350,
+    "availabilityStatus": "in_active_circle"
+  },
+  "publicationAuthorized": false
+}

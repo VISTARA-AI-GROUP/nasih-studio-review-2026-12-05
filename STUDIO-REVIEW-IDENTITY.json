@@ -1,0 +1,11 @@
+{
+  "reviewName": "NASIH — مراجعة 05-12-2026",
+  "reviewRepository": "VISTARA-AI-GROUP/nasih-studio-review-2026-12-05",
+  "reviewBranch": "main",
+  "canonicalRepository": "VISTARA-AI-GROUP/hagati-mehtagati-v2",
+  "canonicalBranch": "repair/nasih-judge-v2-2026-12-04",
+  "canonicalCommit": "9ccb98383f54d94b0d076f738247c7cd1e325ac1",
+  "studioSnapshotCommit": "2eda23b6e13f7c694764a45dc875e364e2961fc2",
+  "snapshotBranch": "snapshot/studio-before-repairs-2026-12-05",
+  "purpose": "Private owner review in Google AI Studio; no production merge or public publication."
+}

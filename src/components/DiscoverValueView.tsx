@@ -437,8 +437,8 @@ export const DiscoverValueView: React.FC<DiscoverValueViewProps> = ({
           className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-3 text-xs leading-relaxed text-slate-200"
         >
           {isAr
-            ? 'الأسعار المعروضة استرشادية وغير ملزمة، ومبنية على بيانات السوق المتاحة حتى تاريخ التحديث الموضح. أنت حر في تقييم حاجتك وتحديد السعر المناسب لك. تساعدك هذه المؤشرات على اختيار قيمة أقرب لواقع السوق، وتسهيل التوافق وفرص إتمام دوائر التبادل. اعتماد أي تبادل أو دائرة يتم بموافقة أطرافه.'
-            : 'Displayed prices are market guidance only and are non-binding, based on available market data up to the shown update date. You are completely free to evaluate your own item or need and choose your own price. These indicators help align expectations with market reality and support smoother agreements and exchange circles. Every exchange or circle requires mutual party approval.'}
+            ? 'الأسعار المعروضة استرشادية وغير ملزمة. يظهر المصدر والتاريخ عندما يتوفر دليل متحقق لكل تقدير. أنت حر في تقييم حاجتك وتحديد السعر المناسب لك. اعتماد أي تبادل أو دائرة يتم بموافقة أطرافه.'
+            : 'Displayed prices are market guidance only and are non-binding, Source and date are displayed only when verified for an individual estimate. You are completely free to evaluate your own item or need and choose your own price. These indicators help align expectations with market reality and support smoother agreements and exchange circles. Every exchange or circle requires mutual party approval.'}
         </p>
       </header>
 

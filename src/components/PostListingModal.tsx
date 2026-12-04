@@ -1,3 +1,4 @@
+import { useDialog } from '../utils/useDialog.ts';
 import React, { useEffect, useRef, useState } from 'react';
 import { Camera, CheckCircle2, Cpu, ImagePlus, Loader2, Mic, MicOff, RotateCcw, ShieldAlert, Trash2, X } from 'lucide-react';
 import type { AccessTier, DoorType, EngineRun, Lang, ListingItem, PublishListingResult, TrackType } from '../types.ts';
@@ -449,6 +450,8 @@ export const PostListingModal: React.FC<PostListingModalProps> = ({
       );
     }
   };
+
+  useDialog(isOpen, onClose);
 
   if (!isOpen) return null;
 

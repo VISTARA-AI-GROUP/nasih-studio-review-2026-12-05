@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./vistara-ui/theme.css";
 
 @layer base {
   :root {

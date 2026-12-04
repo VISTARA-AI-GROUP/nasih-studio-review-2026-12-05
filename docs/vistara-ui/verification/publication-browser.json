@@ -1,0 +1,16 @@
+{
+  "executedAt": "2026-12-03T18:27:41Z",
+  "passed": true,
+  "paidAiCalls": 0,
+  "actualServerCommittedFirstRequest": true,
+  "firstResponseLost": true,
+  "pageReloaded": true,
+  "retryUsedSameKey": true,
+  "retryReturnedSameListing": true,
+  "listingCountIncrease": 1,
+  "statuses": [
+    201,
+    200
+  ],
+  "physicalMobileVerified": false
+}

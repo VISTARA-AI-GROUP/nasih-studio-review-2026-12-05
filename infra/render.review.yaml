@@ -1,0 +1,55 @@
+# REVIEW ONLY. Applying this creates paid services and requires the owner's approval.
+# Confirm current plans/region and bind the selected private repository before use.
+services:
+  - type: web
+    name: nasih-test
+    runtime: docker
+    plan: starter
+    numInstances: 1
+    autoDeployTrigger: off
+    healthCheckPath: /api/ready
+    disk:
+      name: nasih-test-state
+      mountPath: /data
+      sizeGB: 2
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HAGATI_DATA_DIR
+        value: /data
+      - key: DEMO_MODE_ENABLED
+        value: '1'
+      - key: SESSION_HMAC_SECRET
+        generateValue: true
+      - key: SYSTEM_OPERATOR_TOKEN
+        generateValue: true
+      - key: KHABEER_API_KEY
+        sync: false
+  - type: web
+    name: nasih-judges
+    runtime: docker
+    plan: standard
+    numInstances: 1
+    autoDeployTrigger: off
+    healthCheckPath: /api/ready
+    disk:
+      name: nasih-judge-state
+      mountPath: /data
+      sizeGB: 2
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HAGATI_DATA_DIR
+        value: /data
+      # Isolated synthetic demonstration deployment only, never production identities.
+      - key: DEMO_MODE_ENABLED
+        value: '1'
+      - key: SESSION_HMAC_SECRET
+        generateValue: true
+      - key: SYSTEM_OPERATOR_TOKEN
+        generateValue: true
+      - key: KHABEER_API_KEY
+        sync: false
+# Configure the chosen voice provider and restricted Maps browser/server keys in
+# each service's secret store; .env.example lists names, never actual values.
+# Judges' HTTPS URL is shared only after access protections and acceptance pass.

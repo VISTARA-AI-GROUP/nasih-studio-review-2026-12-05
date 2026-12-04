@@ -1,0 +1,43 @@
+{
+  "recordedAt": "2026-12-02T16:16:00Z",
+  "workflowId": "gzTIwiKqqptciTld",
+  "oldVersionId": "49fc4e01-3508-481b-b910-519ed86e98e4",
+  "newVersionId": "1081e6a9-d172-496c-98a0-10edae25de0c",
+  "active": false,
+  "change": "Removed unsupported project field from project.inventory and git.status bridge payloads; operation and search allowlists unchanged.",
+  "routerChecks": {
+    "positive": 10,
+    "rejected": 10
+  },
+  "liveReadOnlyExecutions": [
+    {
+      "id": "112",
+      "operation": "git.status",
+      "executionStatus": "success",
+      "startedAt": "2026-12-02T16:15:26.435Z",
+      "stoppedAt": "2026-12-02T16:15:27.364Z",
+      "httpStatus": 200,
+      "resultStatus": "ok"
+    },
+    {
+      "id": "113",
+      "operation": "project.inventory",
+      "executionStatus": "success",
+      "startedAt": "2026-12-02T16:15:31.246Z",
+      "stoppedAt": "2026-12-02T16:15:31.328Z",
+      "httpStatus": 200,
+      "resultStatus": "ok"
+    }
+  ],
+  "backupPath": "/workspace/reviews/nasih-live-repair-2026-12-02/controller-router-before.json",
+  "latestNasihSourceConfirmedByOwner": "Google AI Studio: hagati-mehtagati-v2",
+  "nasihCodeModified": false,
+  "access": {
+    "localN8n": "connected",
+    "windowsSource": "Antigravity reports native read_file access to known NASIH folder; not latest source according to owner",
+    "aiStudio": "Navigation denied by browser blocklist/allowlist rules",
+    "privateWindowsSourceExport": "Automatic approval review rejected verbatim code extraction through Antigravity/n8n; not retried indirectly"
+  },
+  "noPublish": true,
+  "noMessagesSent": true
+}

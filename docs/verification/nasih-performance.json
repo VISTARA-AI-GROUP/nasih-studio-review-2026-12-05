@@ -1,6 +1,6 @@
 {
   "suite": "NASIH PHASE 02 PERFORMANCE, STABILITY & COST MOCK TESTS",
-  "executedAt": "2026-12-03T11:04:51.316Z",
+  "executedAt": "2026-12-01T17:21:43.775Z",
   "paidApiQuotaConsumed": 0,
   "totalTests": 12,
   "passed": 12,
@@ -11,7 +11,7 @@
       "title": "Normal text chat uses compact liveContext, enforces 80-word cap, and executes exactly 1 AI call",
       "category": "latency_and_parallelism",
       "status": "passed",
-      "durationMs": 24,
+      "durationMs": 32,
       "details": {
         "apiCallsCount": 1,
         "wordCount": 80,
@@ -23,10 +23,10 @@
       "title": "Multi-image (2 photos) + web_research runs Vision & heuristic web search in parallel well within 52s budget",
       "category": "latency_and_parallelism",
       "status": "passed",
-      "durationMs": 95,
+      "durationMs": 99,
       "details": {
-        "responseTimeMs": 95,
-        "visionExtractionMs": 72,
+        "responseTimeMs": 99,
+        "visionExtractionMs": 71,
         "apiCallsBreakdown": {
           "model": 2,
           "vision": 1,
@@ -41,7 +41,7 @@
       "title": "Budget guard blocks Tier-2 research & late fallback when remaining deadline is insufficient (returns 504)",
       "category": "latency_and_parallelism",
       "status": "passed",
-      "durationMs": 17,
+      "durationMs": 16,
       "details": {
         "visionCalled": 0,
         "webCalled": 0,
@@ -53,7 +53,7 @@
       "title": "Failover stops immediately on 401 auth errors and 429 quota/rate-limits on a provider, respects Retry-After, and fails over cleanly",
       "category": "failover_and_quota",
       "status": "passed",
-      "durationMs": 30,
+      "durationMs": 41,
       "details": {
         "failoverModels": [
           "khabeer:kh-model-1",
@@ -74,7 +74,7 @@
       "title": "Primary 503 transient outage fails over to backup provider and reports accurate API call breakdown",
       "category": "failover_and_quota",
       "status": "passed",
-      "durationMs": 3,
+      "durationMs": 2,
       "details": {
         "calls": [
           "khabeer",
@@ -100,7 +100,7 @@
       "title": "NasihStreamTextFilter handles ordinary <<< safely, suppresses split hidden tags, and matches final done.reply exactly",
       "category": "streaming_and_prompt_isolation",
       "status": "passed",
-      "durationMs": 27,
+      "durationMs": 26,
       "details": {
         "streamedWordCount": 10,
         "streamMatchesDoneExact": true,
@@ -112,7 +112,7 @@
       "title": "External web_research and local_service places data are sanitized and isolated inside untrusted XML fences",
       "category": "streaming_and_prompt_isolation",
       "status": "passed",
-      "durationMs": 29,
+      "durationMs": 37,
       "details": {
         "webFenceIsolated": true,
         "placesFenceIsolated": true
@@ -123,7 +123,7 @@
       "title": "HTTP caller-scoped requestId dedup blocks concurrent duplicates (409), replays same-caller cache cleanly (0 AI calls), and blocks cross-caller sharing",
       "category": "dedup_and_cancellation",
       "status": "passed",
-      "durationMs": 214,
+      "durationMs": 222,
       "details": {
         "concurrentSecondStatus": 409,
         "sameCallerReplayDeduplicated": true,
@@ -148,7 +148,7 @@
       "title": "NasihFloatingWidget disables unconditional SSE->/chat fallback after stream opens or partial deltas, preserves partial text, and wires requestId + Stop button",
       "category": "dedup_and_cancellation",
       "status": "passed",
-      "durationMs": 1,
+      "durationMs": 4,
       "details": {
         "verifiedGuards": 7
       }
@@ -158,7 +158,7 @@
       "title": "Running local server on port 3000 rejects empty/oversized inputs & anonymous provider probes with 0 paid API calls",
       "category": "rate_limit_and_http",
       "status": "passed",
-      "durationMs": 14,
+      "durationMs": 22,
       "details": {
         "anonymousProbeStatus": 403,
         "emptyChatStatus": 400,

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "workflowId": "CWHaOP8EzPiMHCNM",
+  "tableId": "ZEJ1DxsaVd6YUW3h",
+  "url": "https://hossamn67.app.n8n.cloud/workflow/CWHaOP8EzPiMHCNM",
+  "published": false,
+  "authenticationConfigured": "n8nOAuth2 with requireExecuteAccess",
+  "publicOAuthGateTested": false,
+  "requestKey": "VISTARA-INTEGRATION-20261202",
+  "tests": [
+    {
+      "name": "store_and_readback",
+      "executionId": "27",
+      "status": "success",
+      "rowId": 1
+    },
+    {
+      "name": "resume_in_separate_execution",
+      "executionId": "29",
+      "status": "success",
+      "rowId": 1
+    },
+    {
+      "name": "reject_injected_approval",
+      "executionId": "31",
+      "expectedError": "UNEXPECTED_FIELD",
+      "passed": true
+    },
+    {
+      "name": "reject_unregistered_project",
+      "executionId": "28",
+      "expectedError": "PROJECT_NOT_REGISTERED",
+      "passed": true
+    },
+    {
+      "name": "reject_unsubstantiated_review_stage",
+      "executionId": "30",
+      "expectedError": "REVIEW_REQUIRES_COMMIT_URL_CHECKS",
+      "passed": true
+    },
+    {
+      "name": "sequential_repeat_keeps_same_row",
+      "executionId": "32",
+      "status": "success",
+      "rows": 1,
+      "rowIds": [
+        1
+      ],
+      "passed": true
+    }
+  ],
+  "doesNotExecuteCodeOrFinalActions": true,
+  "atomicConcurrentDeduplicationTested": false,
+  "productionApprovalEngineImplemented": false,
+  "backgroundCodingWorkerImplemented": false
+}

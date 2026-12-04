@@ -23,14 +23,17 @@ await new Promise((resolve, reject) => socket.once('error', reject).listen(0, '1
 const port = socket.address().port;
 await new Promise((resolve) => socket.close(resolve));
 const safeEnv = { ...process.env };
-for (const key of ['KHABEER_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_MAPS_SERVER_API_KEY', 'VITE_GOOGLE_MAPS_API_KEY']) delete safeEnv[key];
+// Explicit empty values also prevent optional server-only dotenv files loading paid voice keys.
+safeEnv.AZURE_SPEECH_KEY = '';
+safeEnv.AZURE_SPEECH_REGION = '';
+for (const key of ['KHABEER_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_MAPS_SERVER_API_KEY', 'VITE_GOOGLE_MAPS_API_KEY', 'GOOGLE_MAPS_BROWSER_KEY', 'ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID']) delete safeEnv[key];
 const serverLog = fs.openSync(path.join(output, 'test-server.log'), 'w');
 const serverEnv = {
   ...safeEnv, NODE_ENV: 'production', PORT: String(port),
   HAGATI_DATA_DIR: path.join(temporary, 'server'),
   SESSION_HMAC_SECRET: randomBytes(32).toString('hex'),
   SYSTEM_OPERATOR_TOKEN: randomBytes(32).toString('hex'),
-  ENGINE_SIMULATE_AI_FAILURE: '1',
+  ENGINE_SIMULATE_AI_FAILURE: '1', DEMO_MODE_ENABLED: '1',
 };
 const startServer = () => spawn(process.execPath, ['server.ts'], {
   cwd: root,

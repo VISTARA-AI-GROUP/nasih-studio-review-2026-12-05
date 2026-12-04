@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-04T14:51:12.756Z",
+  "commit": "fe8ed96",
+  "requestCount": 1,
+  "automaticRetries": 0,
+  "realModel": true,
+  "voiceVerified": false,
+  "mapsVerified": false,
+  "status": 200,
+  "totalWallMs": 19088,
+  "provider": "khabeer",
+  "model": "gemini-2.5-pro",
+  "timings": {
+    "intentRoutingMs": 6,
+    "internalMatchingMs": 33,
+    "locationResolutionMs": 0,
+    "externalSearchMs": 0,
+    "responseGenerationMs": 18135,
+    "firstVisibleMs": 19060,
+    "totalMs": 19060,
+    "apiCallsCount": 1,
+    "apiCallsBreakdown": {
+      "model": 1,
+      "vision": 0,
+      "webResearch": 0,
+      "places": 0
+    }
+  },
+  "replyPresent": true,
+  "reply": "Open **My Drafts**, select the draft, review its details, and edit anything needed. Then choose **Approve/Submit** to send it for final confirmation; approval does not publish it automatically.",
+  "usage": {
+    "totalMs": 19060,
+    "apiCalls": 1,
+    "tokenUsageKnown": true,
+    "inputTokens": 2473,
+    "outputTokens": 164,
+    "billedCostKnown": false
+  }
+}

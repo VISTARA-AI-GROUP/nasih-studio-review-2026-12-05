@@ -1,0 +1,92 @@
+{
+  "checkedAt": "2026-12-04T22:03:06.010677+00:00",
+  "baseCommit": "3062d709f620a057ad3a76b66ba597ab7f94732f",
+  "regressionsBefore": {
+    "failed": 3,
+    "cases": [
+      "premature audio cancellation",
+      "truncated MP3 treated as success",
+      "empty RIFF treated as success"
+    ]
+  },
+  "after": {
+    "coreTestsPassed": 32,
+    "azureHttpTestsPassed": 10,
+    "originalChecksPassed": 66,
+    "typeScript": "passed",
+    "build": "passed",
+    "browser": {
+      "checks": [
+        {
+          "language": "ar",
+          "device": "mobile",
+          "routes": 11,
+          "noKeyMapsRequests": 0,
+          "uncaughtErrors": [],
+          "voiceState": "explicitly disabled"
+        },
+        {
+          "language": "ar",
+          "device": "desktop",
+          "routes": 11,
+          "noKeyMapsRequests": 0,
+          "uncaughtErrors": [],
+          "voiceState": "explicitly disabled"
+        },
+        {
+          "language": "en",
+          "device": "mobile",
+          "routes": 11,
+          "noKeyMapsRequests": 0,
+          "uncaughtErrors": [],
+          "voiceState": "explicitly disabled"
+        },
+        {
+          "language": "en",
+          "device": "desktop",
+          "routes": 11,
+          "noKeyMapsRequests": 0,
+          "uncaughtErrors": [],
+          "voiceState": "explicitly disabled"
+        },
+        {
+          "invalidMapsLoader": "isolated",
+          "uncaughtErrors": []
+        },
+        {
+          "studioFrameOrigin": "allowed in isolated fixture",
+          "untrustedFrameOrigin": "blocked",
+          "realStudioLoginTested": false
+        },
+        {
+          "language": "ar",
+          "voiceRetry": "passed",
+          "delayedAudioMs": 3100,
+          "ttsRequests": 3,
+          "chatRequests": 0,
+          "playback": "controlled events; no physical audio claim"
+        },
+        {
+          "language": "en",
+          "voiceRetry": "passed",
+          "delayedAudioMs": 3100,
+          "ttsRequests": 4,
+          "chatRequests": 0,
+          "playback": "controlled events; no physical audio claim"
+        }
+      ],
+      "providers": "disabled; no paid calls"
+    }
+  },
+  "liveCatalogue": {
+    "host": "api.5abeer.ai",
+    "openAiModelCount": 8,
+    "nativeEntryCount": 10,
+    "ttsModelCount": 0
+  },
+  "paidSpeechCalls": 0,
+  "naturalVoiceGenerated": false,
+  "physicalAudioTested": false,
+  "realStudioEditorUpdated": false,
+  "newPublicDeployment": false
+}

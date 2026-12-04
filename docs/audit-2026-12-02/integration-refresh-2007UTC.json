@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-02T20:07:00Z",
+  "timezone": "Africa/Cairo",
+  "purpose": "Current VISTARA connection and operating readiness; no credentials included",
+  "permissionsChanged": false,
+  "publiclyDeployed": false,
+  "messagesSent": false,
+  "purchasesMade": false,
+  "productionMerged": false,
+  "modelCallCostUSD": null,
+  "modelCostNote": "Five small model executions (Khabeer, Claude, Gemini, and GPT twice); cost not returned by n8n. GitHub and Drive reads are not model calls.",
+  "executions": [
+    {
+      "service": "github",
+      "id": "22",
+      "workflowId": "t7gc08OpPIwRXCg8",
+      "mode": "manual",
+      "status": "success",
+      "startedAt": "2026-12-02T20:03:04.177Z",
+      "stoppedAt": "2026-12-02T20:03:04.491Z",
+      "retryOf": null,
+      "retrySuccessId": null,
+      "waitTill": null,
+      "verifiedOutput": "README file returned"
+    },
+    {
+      "service": "khabeer",
+      "id": "20",
+      "workflowId": "DEFp8yv4yURe1j03",
+      "mode": "manual",
+      "status": "success",
+      "startedAt": "2026-12-02T20:02:53.621Z",
+      "stoppedAt": "2026-12-02T20:02:56.370Z",
+      "retryOf": null,
+      "retrySuccessId": null,
+      "waitTill": null,
+      "verifiedOutput": "vistara 5abeer connection ok"
+    },
+    {
+      "service": "claude",
+      "id": "23",
+      "workflowId": "CS90KJhoGNj9D5Wd",
+      "mode": "manual",
+      "status": "success",
+      "startedAt": "2026-12-02T20:03:08.384Z",
+      "stoppedAt": "2026-12-02T20:03:10.857Z",
+      "retryOf": null,
+      "retrySuccessId": null,
+      "waitTill": null,
+      "verifiedOutput": "4"
+    },
+    {
+      "service": "gemini",
+      "id": "24",
+      "workflowId": "DGdEgrUO71QHAd6L",
+      "mode": "manual",
+      "status": "success",
+      "startedAt": "2026-12-02T20:03:12.911Z",
+      "stoppedAt": "2026-12-02T20:03:37.289Z",
+      "retryOf": null,
+      "retrySuccessId": null,
+      "waitTill": null,
+      "error": null
+    },
+    {
+      "service": "gpt",
+      "id": "25",
+      "workflowId": "RyT6eATNgCwfANM9",
+      "mode": "manual",
+      "status": "error",
+      "startedAt": "2026-12-02T20:04:03.834Z",
+      "stoppedAt": "2026-12-02T20:04:07.051Z",
+      "retryOf": null,
+      "retrySuccessId": null,
+      "waitTill": null,
+      "error": "Service unavailable - try again later or consider setting this node to retry automatically (in the node settings)"
+    },
+    {
+      "service": "drive",
+      "id": "26",
+      "workflowId": "Wfu0z8rlYMGclqsi",
+      "mode": "manual",
+      "status": "error",
+      "startedAt": "2026-12-02T20:04:10.131Z",
+      "stoppedAt": "2026-12-02T20:04:10.195Z",
+      "retryOf": null,
+      "retrySuccessId": null,
+      "waitTill": null,
+      "error": "Node does not have any credentials set"
+    }
+  ],
+  "appPermissions": [
+    {
+      "app": "GitHub",
+      "mode": "Allow all actions",
+      "changed": false
+    },
+    {
+      "app": "Google Drive",
+      "mode": "Allow all actions",
+      "changed": false
+    },
+    {
+      "app": "VISTARA n8n CLOUD",
+      "mode": "Allow all actions",
+      "changed": false
+    },
+    {
+      "app": "VISTARA n8n LOCAL",
+      "mode": "Allow all actions",
+      "changed": false
+    }
+  ],
+  "local": {
+    "connection": "MCP Internal error",
+    "oldEndpoint": "https://preorder-copier-unraveled.ngrok-free.dev",
+    "probePath": "/healthz",
+    "httpMethod": "HEAD",
+    "status": 404,
+    "ngrokCode": "ERR_NGROK_3200",
+    "newExternalEndpoint": null,
+    "bridge22": "Owner-supplied implementation report; not freshly verified through current connection",
+    "workspaceEndpoint": "/workspace/v1"
+  },
+  "repository": {
+    "fullName": "VISTARA-AI-GROUP/hagati-mehtagati-v2",
+    "applicationCommit": "e591a9aa6478fae98728ae527e5ac369a16cc213",
+    "mainCommit": "df189d441844d608bf8b692e6d0933718e88166b",
+    "draftPR": "https://github.com/VISTARA-AI-GROUP/hagati-mehtagati-v2/pull/2",
+    "ciRuns": [
+      {
+        "id": 46928344420,
+        "conclusion": "success"
+      },
+      {
+        "id": 46931653345,
+        "conclusion": "success",
+        "completedAt": "2026-12-02T17:09:54Z"
+      }
+    ]
+  },
+  "fullLaptopOffAcceptance": "not performed",
+  "completeSystemReady": false
+}

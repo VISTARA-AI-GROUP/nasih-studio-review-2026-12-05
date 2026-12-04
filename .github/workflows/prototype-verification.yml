@@ -2,9 +2,9 @@ name: Prototype verification
 
 on:
   push:
-    branches: ['prototype/**']
+    branches: ['prototype/**', 'repair/**', 'feature/vistara-family-ui-*', 'feature/nasih-azure-*']
   pull_request:
-    branches: [main]
+    branches: [main, 'prototype/**']
   workflow_dispatch:
 
 permissions:
@@ -28,10 +28,16 @@ jobs:
         run: npm install --global npm@10.9.11
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - name: Original identity assets and shared WABOTI UI
+        run: node scripts/check-vistara-ui.mjs
       - name: TypeScript, production build and isolated server checks
         run: npm run verify
+      - name: Judge scope, factual matching, long speech queue and provider contracts
+        run: node tests/judge-v2/core.test.mjs
       - name: Voice transcription generation and bounded failover
         run: node --test tests/prototype/transcription.test.mjs
+      - name: Egyptian Azure speech, MP3 contract, and safe failures
+        run: node --test tests/prototype/azure-speech.test.mjs
       - name: Completed reply recovery, account scoping, and browser speech lifecycle
         run: |
           node tests/prototype/recovery.test.mjs
@@ -45,16 +51,22 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Arabic and English desktop and mobile flows
         run: python tests/prototype/browser.py
+      - name: Lost publication response and page reload preserve operation identity
+        run: python tests/prototype/publication-browser.py
       - name: Location permission, availability, timeout and retry feedback
         run: python tests/prototype/geolocation.py
       - name: Browser voice capture and provider audio normalization
         run: python tests/prototype/voice-browser.py
       - name: Outage, reload, server restart, retry, and voice failure UI
         run: python tests/prototype/recovery-browser.py
+      - name: Fresh routes, isolated map failure and honest runtime capabilities
+        run: python tests/judge-v2/browser.py
       - name: Keep test evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: prototype-verification-${{ github.run_id }}
-          path: docs/verification/
+          path: |
+            docs/verification/
+            docs/judge-v2-2026-12-04/
           retention-days: 7

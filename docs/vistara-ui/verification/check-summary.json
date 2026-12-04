@@ -1,0 +1,18 @@
+{
+  "hagatiServerCheckPassLines": 66,
+  "sbawTests": 9,
+  "sbawHttpRequests": 21,
+  "builds": [
+    "waboti",
+    "hagati",
+    "sbaw"
+  ],
+  "fullTypeScript": [
+    "hagati",
+    "sbaw"
+  ],
+  "wabotiActiveEntrypointTypeScript": "passed",
+  "wabotiFullTypeScript": "not validated locally; legacy Firebase dependencies unavailable in borrowed workspace",
+  "mockProviders": true,
+  "liveProviderCalled": false
+}

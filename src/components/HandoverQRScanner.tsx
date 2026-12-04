@@ -1,3 +1,4 @@
+import { useDialog } from '../utils/useDialog.ts';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import {
@@ -354,6 +355,7 @@ export const HandoverQRScanner: React.FC<HandoverQRScannerProps> = ({
     };
   }, [isOpen, shipment, facingMode, cameraRetryKey, confirmed, lang, stopCamera, submitScannedPayload]);
 
+  useDialog(isOpen, onClose);
   if (!isOpen || !shipment) return null;
 
   return (

@@ -1,0 +1,39 @@
+{
+  "executedAt": "2026-12-02T16:39:06.971Z",
+  "node": "v22.23.5",
+  "paidAiCalls": 0,
+  "mode": "isolated HTTP integration plus explicitly mocked provider tests",
+  "liveAiProviderVerified": false,
+  "suites": [
+    {
+      "name": "nasih-security",
+      "exitCode": 0,
+      "durationMs": 1728
+    },
+    {
+      "name": "nasih-performance",
+      "exitCode": 0,
+      "durationMs": 995
+    },
+    {
+      "name": "nasih-intelligence",
+      "exitCode": 0,
+      "durationMs": 745
+    },
+    {
+      "name": "prototype-integration",
+      "exitCode": 0,
+      "durationMs": 736
+    },
+    {
+      "name": "publication-durability",
+      "exitCode": 0,
+      "durationMs": 4529
+    },
+    {
+      "name": "persistent-restart",
+      "exitCode": 0,
+      "durationMs": 696
+    }
+  ]
+}

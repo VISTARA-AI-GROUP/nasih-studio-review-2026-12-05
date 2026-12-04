@@ -1,0 +1,62 @@
+{
+  "executedAt": "2026-12-02T16:36:25Z",
+  "mockProviders": true,
+  "results": [
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "language": "ar",
+      "status": "passed",
+      "reviewedPublications": 3,
+      "pageErrors": [],
+      "externalUploads": 0,
+      "physicalCameraVerified": false,
+      "liveProviderVerified": false
+    },
+    {
+      "device": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "language": "en",
+      "status": "passed",
+      "reviewedPublications": 3,
+      "pageErrors": [],
+      "externalUploads": 0,
+      "physicalCameraVerified": false,
+      "liveProviderVerified": false
+    },
+    {
+      "device": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "language": "ar",
+      "status": "passed",
+      "reviewedPublications": 3,
+      "pageErrors": [],
+      "externalUploads": 0,
+      "physicalCameraVerified": false,
+      "liveProviderVerified": false
+    },
+    {
+      "device": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "language": "en",
+      "status": "passed",
+      "reviewedPublications": 3,
+      "pageErrors": [],
+      "externalUploads": 0,
+      "physicalCameraVerified": false,
+      "liveProviderVerified": false
+    }
+  ]
+}

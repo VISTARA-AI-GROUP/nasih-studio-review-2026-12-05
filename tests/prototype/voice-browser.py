@@ -12,12 +12,16 @@ import subprocess
 import tempfile
 import time
 import urllib.request
-import wave
 from playwright.sync_api import sync_playwright, expect
+from voice_signal import pcm_signal_stats, assert_speech_preserved
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / 'docs/verification'
 OUTPUT.mkdir(parents=True, exist_ok=True)
+# A failed run must not upload a successful report left by an earlier checkout.
+for generated in ('voice-browser.json', 'voice-browser.wav'):
+    (OUTPUT / generated).unlink(missing_ok=True)
+fixture_signal = pcm_signal_stats(ROOT / 'tests/prototype/fixtures/voice.wav')
 MOCK_MIC = """(() => {
   Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {value: async () => {
     const context = new AudioContext();
@@ -37,8 +41,8 @@ with tempfile.TemporaryDirectory(prefix='hagati-voice-browser-') as temporary:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
-    env = dict(os.environ, NODE_ENV='production', PORT=str(port), HAGATI_DATA_DIR=temporary)
-    for key in ('KHABEER_API_KEY', 'GEMINI_API_KEY', 'VITE_GOOGLE_MAPS_API_KEY', 'GOOGLE_MAPS_SERVER_API_KEY'):
+    env = dict(os.environ, NODE_ENV='production', DEMO_MODE_ENABLED='1', PORT=str(port), HAGATI_DATA_DIR=temporary)
+    for key in ('ELEVENLABS_API_KEY', 'ELEVENLABS_VOICE_ID', 'AZURE_SPEECH_KEY', 'AZURE_SPEECH_REGION', 'GOOGLE_MAPS_BROWSER_KEY', 'KHABEER_API_KEY', 'GEMINI_API_KEY', 'VITE_GOOGLE_MAPS_API_KEY', 'GOOGLE_MAPS_SERVER_API_KEY'):
         env.pop(key, None)
     with open(OUTPUT / 'voice-browser-server.log', 'w') as log:
         server = subprocess.Popen(['node', 'server.ts'], cwd=ROOT, env=env, stdout=log, stderr=log)
@@ -73,15 +77,11 @@ with tempfile.TemporaryDirectory(prefix='hagati-voice-browser-') as temporary:
                 assert payloads[0]['mimeType'] == 'audio/wav'
                 audio = base64.b64decode(payloads[0]['audioBase64'])
                 (OUTPUT / 'voice-browser.wav').write_bytes(audio)
-                with wave.open(str(OUTPUT / 'voice-browser.wav')) as wav:
-                    assert wav.getframerate() == 16000
-                    assert wav.getnchannels() == 1
-                    assert wav.getsampwidth() == 2
-                    duration = wav.getnframes() / wav.getframerate()
-                    # MediaRecorder may trim the silence after the 2.75s fixture.
-                    assert 2.7 <= duration <= 4.5
+                captured_signal = pcm_signal_stats(OUTPUT / 'voice-browser.wav')
+                signal_rms_ratio = assert_speech_preserved(captured_signal, fixture_signal)
+                duration = captured_signal['duration']
                 assert not errors, errors
-                report = {'executedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'status': 'passed', 'input': 'browser MediaRecorder WebM/Opus', 'upload': 'mono 16 kHz PCM WAV', 'durationSeconds': round(duration, 2), 'requests': len(payloads), 'timeoutReported': True, 'physicalMicrophoneVerified': False, 'liveProviderVerified': False}
+                report = {'executedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'status': 'passed', 'input': 'browser MediaRecorder WebM/Opus', 'upload': 'mono 16 kHz PCM WAV', 'durationSeconds': round(duration, 2), 'speechSpanSeconds': round(captured_signal['speech_span'], 3), 'fixtureSpeechSpanSeconds': round(fixture_signal['speech_span'], 3), 'signalRmsRatio': round(signal_rms_ratio, 3), 'requests': len(payloads), 'timeoutReported': True, 'physicalMicrophoneVerified': False, 'liveProviderVerified': False}
                 (OUTPUT / 'voice-browser.json').write_text(json.dumps(report, indent=2))
                 print(json.dumps(report))
                 context.close()

@@ -1,0 +1,82 @@
+{
+  "executedAt": "2026-12-02T16:39:01.725Z",
+  "mode": "isolated registered test accounts and simulated market sources",
+  "liveAiProviderVerified": false,
+  "paidAiCalls": 0,
+  "passed": 12,
+  "total": 12,
+  "results": [
+    {
+      "id": "U01",
+      "title": "Production bundle and atomic persistent store are ready",
+      "status": "passed",
+      "durationMs": 35
+    },
+    {
+      "id": "U02",
+      "title": "Guest cannot publish or forge phone/KYC privileges; registration requires explicit consents",
+      "status": "passed",
+      "durationMs": 30
+    },
+    {
+      "id": "U03",
+      "title": "Server rejects missing publication consent without saving; unprovided location stays unknown",
+      "status": "passed",
+      "durationMs": 16
+    },
+    {
+      "id": "U04",
+      "title": "Engine activation is idempotent and is explicit about rule-based fallback",
+      "status": "passed",
+      "durationMs": 19
+    },
+    {
+      "id": "U05",
+      "title": "A one-way provider is not presented as a complete mutual exchange",
+      "status": "passed",
+      "durationMs": 13
+    },
+    {
+      "id": "U06",
+      "title": "A real registered 3-party loop is proposed, with no automatic approval or shipping for remote work",
+      "status": "passed",
+      "durationMs": 19
+    },
+    {
+      "id": "U07",
+      "title": "Source edits require fresh approval and withdrawal invalidates affected circles",
+      "status": "passed",
+      "durationMs": 42
+    },
+    {
+      "id": "U08",
+      "title": "A 4-party loop is discovered only after its fourth registered leg exists",
+      "status": "passed",
+      "durationMs": 93
+    },
+    {
+      "id": "U09",
+      "title": "Private search does not publish a listing, and engine controls retain the original record",
+      "status": "passed",
+      "durationMs": 32
+    },
+    {
+      "id": "U10",
+      "title": "Market source outage produces no invented range or new publication",
+      "status": "passed",
+      "durationMs": 3
+    },
+    {
+      "id": "U11",
+      "title": "Comparable evidence is explicitly simulated in tests and never changes the owner asking price",
+      "status": "passed",
+      "durationMs": 23
+    },
+    {
+      "id": "U12",
+      "title": "A market quote cannot borrow another advert URL, and a provider abort is reported as timeout",
+      "status": "passed",
+      "durationMs": 0
+    }
+  ]
+}

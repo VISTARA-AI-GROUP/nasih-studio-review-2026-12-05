@@ -1,0 +1,13 @@
+{
+  "changed": [
+    ".env.example",
+    "docs/WORK_STATUS_AR.md"
+  ],
+  "added": [
+    "SOURCE-IDENTITY.json"
+  ],
+  "missingFromUpload": [
+    "Dockerfile",
+    "bun.lock"
+  ]
+}

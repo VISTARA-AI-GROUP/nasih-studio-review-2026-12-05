@@ -1,0 +1,260 @@
+{
+  "phase": "PHASE_03_INTELLIGENCE_MATCHING_AND_RESEARCH",
+  "executedAt": "2026-12-02T15:23:57.305Z",
+  "baseUrl": "http://127.0.0.1:33315",
+  "totalTests": 20,
+  "passed": 20,
+  "failed": 0,
+  "livePaidApiQuotaUsed": 0,
+  "results": [
+    {
+      "id": "P03-T01",
+      "title": "Server issues signed hm_gsid guest cookie on /api/data and isolates dedup caches between guests sharing an IP",
+      "category": "session_and_dedup",
+      "status": "passed",
+      "durationMs": 48,
+      "details": {
+        "guestCookiesIssued": true,
+        "distinctGsid": true,
+        "isolatedCache": true
+      }
+    },
+    {
+      "id": "P03-T02",
+      "title": "Reusing same requestId with a different payload returns payload_mismatch (409 REQUEST_ID_PAYLOAD_MISMATCH)",
+      "category": "session_and_dedup",
+      "status": "passed",
+      "durationMs": 1,
+      "details": {
+        "inFlightMismatch": true,
+        "completedMismatch": true,
+        "replayMatched": true
+      }
+    },
+    {
+      "id": "P03-T03",
+      "title": "Multi-provider failover halts within MAX_MODEL_INVOCATIONS_PER_REQUEST (<=4) and stops quota-exhausted provider",
+      "category": "session_and_dedup",
+      "status": "passed",
+      "durationMs": 37,
+      "details": {
+        "invokedCount": 4,
+        "modelUsed": "g1"
+      }
+    },
+    {
+      "id": "P03-T04",
+      "title": "Detects MSA Arabic, Egyptian dialect, English, and mixed code-switching accurately",
+      "category": "intent_and_language",
+      "status": "passed",
+      "durationMs": 8,
+      "details": {
+        "msa": "web_research",
+        "eg": "كهربائي سيارات",
+        "en": "Sheikh Zayed",
+        "mixedCaps": [
+          "assets_or_goods"
+        ]
+      }
+    },
+    {
+      "id": "P03-T05",
+      "title": "Distinguishes platform questions, needs, value offers, and capability discovery",
+      "category": "intent_and_language",
+      "status": "passed",
+      "durationMs": 2,
+      "details": {
+        "q": "platform_inquiry",
+        "need": "need_request",
+        "offer": "value_offer",
+        "dual": "capability_discovery"
+      }
+    },
+    {
+      "id": "P03-T06",
+      "title": "Photo attached with local repair query routes to local_service (local_service_repair), NOT forced to web_research",
+      "category": "intent_and_language",
+      "status": "passed",
+      "durationMs": 19,
+      "details": {
+        "mode": "local_service",
+        "imagePurpose": "local_service_repair",
+        "places": 1
+      }
+    },
+    {
+      "id": "P03-T07",
+      "title": "Preserves exact specialty requested without conflating home electrician, car electrician, plumber, HVAC, or tow truck",
+      "category": "intent_and_language",
+      "status": "passed",
+      "durationMs": 1,
+      "details": {
+        "exactTradesPreserved": true,
+        "nonLocationFalsePositiveBlocked": true
+      }
+    },
+    {
+      "id": "P03-T08",
+      "title": "Flags needsClarification with concise question when location or valuation item details are missing",
+      "category": "intent_and_language",
+      "status": "passed",
+      "durationMs": 1,
+      "details": {
+        "missingLocClarification": "missing_location",
+        "vagueValClarification": "missing_item_details"
+      }
+    },
+    {
+      "id": "P03-T09",
+      "title": "Recognizes spare time, rideshare seats, skills, consulting, and space/capacity without fabricating offers",
+      "category": "matching_and_geo",
+      "status": "passed",
+      "durationMs": 32,
+      "details": {
+        "rideMatches": [
+          "lst-106"
+        ],
+        "unmatchedConfirmedCount": 0
+      }
+    },
+    {
+      "id": "P03-T10",
+      "title": "An isolated available tutor fixture matches Greater Cairo and Sheikh Zayed; Cairo Governorate requires disclosed geographic relaxation, and the real architect is never recommended as a tutor",
+      "category": "matching_and_geo",
+      "status": "passed",
+      "durationMs": 45,
+      "details": {
+        "greaterCairoConfirmed": [
+          "fixture-zayed-maths"
+        ],
+        "narrowCairoConfirmed": [],
+        "narrowCairoPotential": [
+          {
+            "id": "fixture-zayed-maths",
+            "reason": "توافق تخصصي مباشر (مدرس، رياضيات، ثانويه) · فرصة محتملة خارج «محافظة القاهرة» — مسجل في الشيخ زايد، الجيزة ضمن نطاق القاهرة الكبرى (24.1 كم)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "P03-T11",
+      "title": "Strict domain compatibility blocks unrelated suggestions across automotive, fine art, nursing, and printing",
+      "category": "matching_and_geo",
+      "status": "passed",
+      "durationMs": 22,
+      "details": {
+        "artMatches": 0,
+        "carMatches": 0
+      }
+    },
+    {
+      "id": "P03-T12",
+      "title": "Circle discovery surfaces compatible multi-party circles while respecting guest/non-KYC anonymisation",
+      "category": "matching_and_geo",
+      "status": "passed",
+      "durationMs": 38,
+      "details": {
+        "guestCircles": [
+          "الدائرة الثلاثية #201: تعليم + صيانة + غسالة"
+        ],
+        "kycCircles": [
+          "cir-201"
+        ]
+      }
+    },
+    {
+      "id": "P03-T13",
+      "title": "Differentiates internal_only, external_only, and hybrid research scope and preserves verifiable citations only",
+      "category": "research_and_grounding",
+      "status": "passed",
+      "durationMs": 20,
+      "details": {
+        "internal": "internal_only",
+        "external": "external_only",
+        "hybrid": "hybrid"
+      }
+    },
+    {
+      "id": "P03-T14",
+      "title": "Wraps external snippets inside untrusted XML boundary against prompt injection and discloses search failure without inventing URLs",
+      "category": "research_and_grounding",
+      "status": "passed",
+      "durationMs": 30,
+      "details": {
+        "sanitizedInjectionTagCount": 2
+      }
+    },
+    {
+      "id": "P03-T15",
+      "title": "normalizeDraftObject keeps governorate/neighborhood empty when omitted (never forces Cairo/Maadi) and retains valueNebu: null",
+      "category": "safety_draft_and_audio",
+      "status": "passed",
+      "durationMs": 1,
+      "details": {
+        "omittedLocationEmpty": true,
+        "explicitLocationPreserved": true
+      }
+    },
+    {
+      "id": "P03-T16",
+      "title": "Differentiates image purpose (opportunity_discovery vs valuation_research) and keeps draft valueNebu null when unverified",
+      "category": "research_and_grounding",
+      "status": "passed",
+      "durationMs": 14,
+      "details": {
+        "swapPurpose": "opportunity_discovery",
+        "valPurpose": "valuation_research",
+        "draftNebu": null
+      }
+    },
+    {
+      "id": "P03-T17",
+      "title": "Rejects unsupported/missing audio MIME types with HTTP 400 UNSUPPORTED_AUDIO_FORMAT both in unit validator and live /api/nasih/transcribe",
+      "category": "safety_draft_and_audio",
+      "status": "passed",
+      "durationMs": 23,
+      "details": {
+        "rejectedMimes": [
+          "audio/flac",
+          "video/mp4",
+          "text/plain",
+          ""
+        ]
+      }
+    },
+    {
+      "id": "P03-T18",
+      "title": "Medical symptom query enforces non-diagnostic system boundary and never routes symptom questions to Places without facility request",
+      "category": "safety_draft_and_audio",
+      "status": "passed",
+      "durationMs": 6,
+      "details": {
+        "intentKind": "medical_guidance",
+        "executionMode": "standard_chat"
+      }
+    },
+    {
+      "id": "P03-T19",
+      "title": "Local search resolver distinguishes Greater Cairo vs Cairo Gov vs Sheikh Zayed and keeps missing location unresolved",
+      "category": "matching_and_geo",
+      "status": "passed",
+      "durationMs": 1,
+      "details": {
+        "gc": "القاهرة الكبرى (القاهرة والجيزة والقليوبية)",
+        "cairo": "محافظة القاهرة",
+        "missing": "unresolved"
+      }
+    },
+    {
+      "id": "P03-T20",
+      "title": "Preserves Level 0 guest RBAC/scoping and accurately reports mapsGrounding.activeInRuntime=false in /api/nasih/provider-status",
+      "category": "safety_draft_and_audio",
+      "status": "passed",
+      "durationMs": 15,
+      "details": {
+        "mapsGroundingActiveInRuntime": false,
+        "guestBoundariesIntact": true
+      }
+    }
+  ]
+}

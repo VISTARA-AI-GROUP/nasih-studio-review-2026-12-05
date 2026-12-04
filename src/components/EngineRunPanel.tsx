@@ -1,3 +1,4 @@
+import { useDialog } from '../utils/useDialog.ts';
 import React, { useState } from 'react';
 import {
   AlertTriangle,
@@ -107,6 +108,7 @@ export const EngineRunPanel: React.FC<EngineRunPanelProps> = ({
 }) => {
   const isAr = lang === 'ar';
   const [modalOpen, setModalOpen] = useState(false);
+  useDialog(modalOpen, () => setModalOpen(false));
   const statusMeta = STATUS_META[run.status] ?? STATUS_META.active;
 
   const actionableProposals = run.proposals.filter((p) => p.status === 'proposed_unapproved');

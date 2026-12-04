@@ -68,50 +68,6 @@ export function getApiSessionToken(): string | null {
  * Strictly enforces JSON/+json Content-Type, catches response body read failures,
  * and treats HTML responses, empty bodies, malformed JSON, and non-object JSON as failures.
  */
-export function formatNasihHttpErrorMessage(
-  status: number,
-  lang: Lang,
-  serverMessage?: string | null,
-  code?: string | null
-): string {
-  const cleanServer = typeof serverMessage === 'string' ? serverMessage.trim() : '';
-  if (cleanServer) return cleanServer;
-
-  if (status === 401) {
-    return lang === 'en'
-      ? 'Unauthorized (401): The server or AI provider rejected the request credentials.'
-      : 'غير مصرح (401): تعذر التحقق من صلاحية الجلسة أو مفتاح الخدمة على الخادم.';
-  }
-  if (status === 403) {
-    return lang === 'en'
-      ? 'Access denied (403): The server or AI provider blocked access to this operation.'
-      : 'ممنوع الوصول (403): رفض الخادم أو مزود الذكاء الاصطناعي تنفيذ هذا الطلب.';
-  }
-  if (status === 404) {
-    return lang === 'en'
-      ? 'Endpoint or AI model not found (404). Please try again shortly.'
-      : 'الخدمة أو النموذج المطلوب غير متاح حالياً (404). يرجى المحاولة بعد قليل.';
-  }
-  if (status === 408 || status === 504 || code === 'DEADLINE_EXCEEDED') {
-    return lang === 'en'
-      ? 'The request took too long and timed out. Please tap Retry.'
-      : 'انتهت مهلة انتظار الرد. يرجى الضغط على «إعادة المحاولة».';
-  }
-  if (status === 429) {
-    return lang === 'en'
-      ? 'Too many requests (429). Please wait briefly before tapping Retry.'
-      : 'تم بلوغ حد الطلبات المؤقت (429). يرجى الانتظار قليلاً ثم الضغط على «إعادة المحاولة».';
-  }
-  if (status >= 500 && status <= 599) {
-    return lang === 'en'
-      ? `Server or AI service error (HTTP ${status}). Please tap Retry.`
-      : `حدث عطل مؤقت في الخادم أو مزود الخدمة (رمز ${status}). يرجى الضغط على «إعادة المحاولة».`;
-  }
-  return lang === 'en'
-    ? `Request failed (HTTP ${status || 'network'}). Please tap Retry.`
-    : `تعذر إتمام الطلب (رمز ${status || 'اتصال'}). يرجى الضغط على «إعادة المحاولة».`;
-}
-
 export async function safeApiFetch<T extends Record<string, unknown>>(
   url: string,
   init?: RequestInit,
@@ -164,9 +120,7 @@ export async function safeApiFetch<T extends Record<string, unknown>>(
       ok: false,
       status: res.status,
       data: null,
-      error: !res.ok
-        ? formatNasihHttpErrorMessage(res.status, lang)
-        : defaultInvalidResponseMessage(lang, 'empty'),
+      error: defaultInvalidResponseMessage(lang, 'empty'),
     };
   }
 
@@ -181,9 +135,7 @@ export async function safeApiFetch<T extends Record<string, unknown>>(
       ok: false,
       status: res.status,
       data: null,
-      error: !res.ok && res.status >= 400
-        ? formatNasihHttpErrorMessage(res.status, lang)
-        : defaultInvalidResponseMessage(lang, 'html'),
+      error: defaultInvalidResponseMessage(lang, 'html'),
     };
   }
 
@@ -192,9 +144,7 @@ export async function safeApiFetch<T extends Record<string, unknown>>(
       ok: false,
       status: res.status,
       data: null,
-      error: !res.ok && res.status >= 400
-        ? formatNasihHttpErrorMessage(res.status, lang)
-        : defaultInvalidResponseMessage(lang, 'non_json_content_type'),
+      error: defaultInvalidResponseMessage(lang, 'non_json_content_type'),
     };
   }
 
@@ -206,9 +156,7 @@ export async function safeApiFetch<T extends Record<string, unknown>>(
       ok: false,
       status: res.status,
       data: null,
-      error: !res.ok && res.status >= 400
-        ? formatNasihHttpErrorMessage(res.status, lang)
-        : defaultInvalidResponseMessage(lang, 'invalid_json'),
+      error: defaultInvalidResponseMessage(lang, 'invalid_json'),
     };
   }
 
@@ -221,14 +169,14 @@ export async function safeApiFetch<T extends Record<string, unknown>>(
     };
   }
 
-  const dataObj = parsed as T & { error?: unknown; code?: unknown };
+  const dataObj = parsed as T & { error?: unknown };
   if (!res.ok) {
-    const serverError = formatNasihHttpErrorMessage(
-      res.status,
-      lang,
-      typeof dataObj.error === 'string' ? dataObj.error : null,
-      typeof dataObj.code === 'string' ? dataObj.code : null
-    );
+    const serverError =
+      typeof dataObj.error === 'string' && dataObj.error.trim()
+        ? dataObj.error.trim()
+        : lang === 'en'
+          ? `Request failed (HTTP ${res.status}).`
+          : `فشل تنفيذ الطلب (رمز ${res.status}).`;
     return {
       ok: false,
       status: res.status,

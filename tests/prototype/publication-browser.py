@@ -8,10 +8,19 @@ from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / 'docs/verification'
+
+def wait_js(page, expression, timeout=12000):
+    # Poll via CDP evaluation; Playwright's in-page string eval is rejected by CSP.
+    deadline = time.monotonic() + timeout / 1000
+    while time.monotonic() < deadline:
+        if page.evaluate('() => (' + expression + ')'): return
+        page.wait_for_timeout(50)
+    raise AssertionError('Browser condition timed out: ' + expression)
+
 with tempfile.TemporaryDirectory(prefix='nasih-publication-ui-') as temporary:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0)); port = sock.getsockname()[1]
-    env = dict(os.environ, NODE_ENV='production', PORT=str(port), HAGATI_DATA_DIR=temporary, ENGINE_SIMULATE_AI_FAILURE='1')
+    env = dict(os.environ, NODE_ENV='production', DEMO_MODE_ENABLED='1', PORT=str(port), HAGATI_DATA_DIR=temporary, ENGINE_SIMULATE_AI_FAILURE='1')
     for key in ('KHABEER_API_KEY','GEMINI_API_KEY','GOOGLE_MAPS_SERVER_API_KEY','GOOGLE_PLACES_API_KEY','VITE_GOOGLE_MAPS_API_KEY','SYSTEM_OPERATOR_TOKEN','SESSION_HMAC_SECRET'):
         env.pop(key, None)
     with open(OUTPUT / 'publication-browser-server.log', 'w') as log:
@@ -37,7 +46,10 @@ with tempfile.TemporaryDirectory(prefix='nasih-publication-ui-') as temporary:
                     else: route.fulfill(response=response)
                 page.route('**/api/listings', publish)
                 def fill_and_approve():
-                    page.locator('[data-welcome-action="have"], [data-home-action="have"]').first.click()
+                    if page.locator('[data-welcome-screen]').is_visible():
+                        page.locator('[data-welcome-guest]').click()
+                    if not page.locator('form').count():
+                        page.locator('[data-welcome-action="have"], [data-home-action="have"]').first.click()
                     form = page.locator('form').first
                     form.locator('input[type="text"]').first.fill('سجل اختبار انقطاع الرد')
                     form.locator('textarea').first.fill('تفاصيل صناعية لطلب واحد يحفظ مرة واحدة')
@@ -47,7 +59,7 @@ with tempfile.TemporaryDirectory(prefix='nasih-publication-ui-') as temporary:
                 page.goto(url, wait_until='networkidle')
                 fill_and_approve()
                 expect(page.locator('[data-activate-engine-btn]')).to_have_count(0)
-                page.wait_for_function('document.querySelectorAll("button:disabled").length < 20')
+                wait_js(page, 'document.querySelectorAll("button:disabled").length < 20')
                 for _ in range(100):
                     if attempts: break
                     page.wait_for_timeout(50)

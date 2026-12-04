@@ -1382,14 +1382,15 @@ export function evaluateNasihRecommendations(params: {
     if (matchedTopics.length === 0) continue;
 
     // Mandatory constraint 4: Availability status
-    if (item.availabilityStatus !== 'available') {
+    const unavailable = item.availabilityStatus !== 'available';
+    if (unavailable) {
       unavailableTopicalMatches.push({
         listingId: item.id,
         titleAr: item.titleAr,
         titleEn: item.titleEn,
         availabilityStatus: item.availabilityStatus,
       });
-      continue;
+      if (item.availabilityStatus !== 'in_active_circle') continue;
     }
 
     const execMode = inferExecutionMode(item);
@@ -1485,6 +1486,12 @@ export function evaluateNasihRecommendations(params: {
       constraintsAr.push('بيانات عرض تجريبية موسومة (ليست معاملة فعلية بعد)');
       constraintsEn.push('Marked demo listing (prototype data)');
     }
+    if (unavailable) {
+      reasonsAr.unshift('فرصة مشروطة: الإعلان داخل دائرة نشطة؛ الإتاحة غير مؤكدة');
+      reasonsEn.unshift('Conditional opportunity: listing is in an active circle; availability is unconfirmed');
+      constraintsAr.unshift('لا يمكن تأكيد التوفر أو الحجز من هذا الإعلان');
+      constraintsEn.unshift('Availability or booking cannot be confirmed from this listing');
+    }
 
     const rec: NasihMatchRecommendation = {
       listingId: item.id,
@@ -1495,7 +1502,7 @@ export function evaluateNasihRecommendations(params: {
       availabilityStatus: item.availabilityStatus,
       executionMode: execMode,
       distanceKm,
-      matchConfidence: isPotentialBoundaryRelaxation ? 'potential' : 'confirmed',
+      matchConfidence: isPotentialBoundaryRelaxation || unavailable ? 'potential' : 'confirmed',
       matchReasonAr: reasonsAr.join(' · '),
       matchReasonEn: reasonsEn.join(' · '),
       constraintsAr,
@@ -1503,7 +1510,7 @@ export function evaluateNasihRecommendations(params: {
       item,
     };
 
-    if (isPotentialBoundaryRelaxation) {
+    if (isPotentialBoundaryRelaxation || unavailable) {
       potentialScored.push({ rec, score });
     } else {
       confirmedScored.push({ rec, score });

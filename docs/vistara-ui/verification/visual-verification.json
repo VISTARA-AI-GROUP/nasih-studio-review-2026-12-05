@@ -1,0 +1,907 @@
+{
+  "executedAt": "2026-12-03T17:50:42Z",
+  "reference": "WABOTI 1688581",
+  "scope": "visual presentation, responsive layouts, assets and persisted theme; not live provider or production auth",
+  "results": [
+    {
+      "app": "waboti",
+      "width": 320,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    },
+    {
+      "app": "waboti",
+      "width": 390,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    },
+    {
+      "app": "waboti",
+      "width": 768,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    },
+    {
+      "app": "waboti",
+      "width": 1440,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    },
+    {
+      "app": "sbaw",
+      "width": 320,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    },
+    {
+      "app": "sbaw",
+      "width": 390,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    },
+    {
+      "app": "sbaw",
+      "width": 768,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    },
+    {
+      "app": "sbaw",
+      "width": 1440,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    },
+    {
+      "app": "hagati",
+      "width": 320,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    },
+    {
+      "app": "hagati",
+      "width": 390,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    },
+    {
+      "app": "hagati",
+      "width": 768,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    },
+    {
+      "app": "hagati",
+      "width": 1440,
+      "status": "passed",
+      "horizontalOverflow": false,
+      "brokenImages": [],
+      "pageErrors": [],
+      "themeRestored": true,
+      "darkStyles": {
+        "header": {
+          "background": [
+            11,
+            42,
+            94,
+            242
+          ],
+          "borderRadius": "0px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            64,
+            167,
+            223,
+            64
+          ]
+        },
+        "hero": {
+          "background": [
+            11,
+            42,
+            94,
+            255
+          ],
+          "borderRadius": "24px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            223,
+            89
+          ]
+        },
+        "visitor": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        },
+        "user": {
+          "background": [
+            7,
+            27,
+            61,
+            191
+          ],
+          "borderRadius": "16px",
+          "font": "Cairo, system-ui, sans-serif",
+          "borderColor": [
+            63,
+            169,
+            225,
+            77
+          ]
+        }
+      }
+    }
+  ]
+}

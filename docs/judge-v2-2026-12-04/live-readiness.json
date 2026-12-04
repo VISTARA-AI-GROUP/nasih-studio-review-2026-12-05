@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-04",
+  "httpProbes": 5,
+  "successfulUnaryReplies": 1,
+  "failedApplicationSseReplies": 4,
+  "firstSuccessfulUnaryMs": 19088,
+  "initialKnownInputTokens": 2473,
+  "initialKnownOutputTokens": 164,
+  "otherTokenUsage": "unknown; timeouts may still incur provider usage",
+  "billedCost": "not measured",
+  "conclusion": "Live model reliability and latency gate NOT PASSED. Add and test an independent direct API backup or resolve gateway/host behaviour; buying more credit is not a proven fix. Preserve known unary primary; provider streaming is opt-in after a successful host test.",
+  "voiceLive": "not tested: credentials unavailable",
+  "mapsLive": "not tested: restricted browser/server credentials unavailable"
+}

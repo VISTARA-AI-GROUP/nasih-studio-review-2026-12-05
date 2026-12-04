@@ -1,3 +1,4 @@
+import { useDialog } from './utils/useDialog.ts';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { clearNasihRecovery } from './utils/nasihRecovery.ts';
 import { getListingPublicationKey } from './utils/listingPublication.ts';
@@ -81,6 +82,9 @@ import {
   type RestrictedActionKind,
 } from '../shared/accessControl.ts';
 import { safeApiFetch, setApiSessionToken } from './utils/apiClient.ts';
+import { parseAppHash } from './utils/navigation.ts';
+import { ViewErrorBoundary } from './components/ViewErrorBoundary.tsx';
+import { useCapabilities } from './utils/useCapabilities.ts';
 
 type NavTab = 'home' | 'discover' | 'discover_value' | 'circles' | 'map' | 'paths' | 'nebu';
 
@@ -120,8 +124,17 @@ export default function App() {
   useEffect(() => {
     try { window.localStorage.setItem('hmm_language', lang); } catch { /* optional preference storage */ }
   }, [lang]);
-  const [showWelcome, setShowWelcome] = useState(true);
-  const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [isDark, setIsDark] = useState(() => {
+    try { return localStorage.getItem('hmm_theme') !== 'light'; } catch { return true; }
+  });
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
+    try { localStorage.setItem('hmm_theme', isDark ? 'dark' : 'light'); } catch { /* optional preference */ }
+  }, [isDark]);
+  const capabilities = useCapabilities();
+  const [route, setRoute] = useState(() => parseAppHash(window.location.hash));
+  const [showWelcome, setShowWelcome] = useState(route.welcome);
+  const [activeTab, setActiveTab] = useState<NavTab>(route.tab);
   const [role, setRole] = useState<UserRole>('individual');
   const [accessTier, setAccessTier] = useState<AccessTier>('guest');
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -145,7 +158,7 @@ export default function App() {
 
   // Discover filters + Dedicated Door Workspace ('have' | 'need' | 'both')
   const [doorFilter, setDoorFilter] = useState<'all' | DoorType>('all');
-  const [activeDoorPage, setActiveDoorPage] = useState<DoorType | null>(null);
+  const [activeDoorPage, setActiveDoorPage] = useState<DoorType | null>(route.doorPage);
   const [trackFilter, setTrackFilter] = useState<'all' | TrackType>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -165,7 +178,8 @@ export default function App() {
   const [nasihOpen, setNasihOpen] = useState(false);
   const [pendingNasihPrompt, setPendingNasihPrompt] = useState<string | null>(null);
   const [postModalOpen, setPostModalOpen] = useState(false);
-  const [quickViewItem, setQuickViewItem] = useState<ListingItem | null>(null);
+  const [quickViewItem, setQuickViewItemState] = useState<ListingItem | null>(null);
+  const [routeError, setRouteError] = useState<string | null>(null);
   const [transferDrawerOpen, setTransferDrawerOpen] = useState(false);
 
   // Server-authoritative Account Session & AI Opportunity & Circle Engine state
@@ -197,36 +211,54 @@ export default function App() {
   >('idle');
 
   // Sync browser Back/Forward history with SPA view state (so Back from Discover Value / Doors works naturally)
-  const pushNavHistory = useCallback((tab: NavTab, doorPage: DoorType | null) => {
+  const pushNavHistory = useCallback((tab: NavTab, doorPage: DoorType | null, listingId?: string) => {
     try {
       const state = { tab, doorPage };
-      const hash =
+      const hash = listingId ? `#listing/${encodeURIComponent(listingId)}` :
         tab === 'discover_value'
           ? '#discover-value'
           : tab === 'discover' && doorPage
             ? `#door-${doorPage}`
             : `#${tab}`;
       window.history.pushState(state, '', hash);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
     } catch {
       // ignore if restricted by iframe sandbox
     }
   }, []);
 
+  const setQuickViewItem = (item: ListingItem | null) => {
+    setQuickViewItemState(item);
+    if (item) pushNavHistory('discover', null, item.id);
+    else if (window.location.hash.startsWith('#listing/')) pushNavHistory('discover', null);
+  };
+
   useEffect(() => {
-    const onPopState = (ev: PopStateEvent) => {
-      const st = ev.state as { tab?: NavTab; doorPage?: DoorType | null } | null;
-      if (st?.tab) {
-        setActiveTab(st.tab);
-        setActiveDoorPage(st.doorPage ?? null);
-      } else {
-        setActiveTab('home');
-        setActiveDoorPage(null);
-      }
+    const onPopState = () => {
+      const next = parseAppHash(window.location.hash);
+      setRoute(next); setShowWelcome(next.welcome); setActiveTab(next.tab); setActiveDoorPage(next.doorPage);
+      setPostModalOpen(false); setAuthModalOpen(false); setDemoPanelOpen(false); setTransferDrawerOpen(false); setUpdatesPanelOpen(false);
+      if (!next.listingId) setQuickViewItemState(null);
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener('hashchange', onPopState);
+    return () => { window.removeEventListener('popstate', onPopState); window.removeEventListener('hashchange', onPopState); };
   }, []);
+
+  useEffect(() => {
+    setRouteError(null);
+    if (!route.listingId || loading) return;
+    const found = snapshot?.listings.find(item => item.id === route.listingId);
+    if (found) { setQuickViewItemState(found); return; }
+    const controller = new AbortController();
+    void safeApiFetch<{ listing: ListingItem }>(`/api/listings/${encodeURIComponent(route.listingId)}`, { signal: controller.signal }, lang).then(result => {
+      if (controller.signal.aborted) return;
+      if (result.ok && result.data?.listing) setQuickViewItemState(result.data.listing);
+      else setRouteError(lang === 'ar' ? 'الإعلان غير موجود أو غير متاح لهذه الجلسة.' : 'This listing was not found or is unavailable to this session.');
+    });
+    return () => controller.abort();
+  }, [route.listingId, snapshot?.listings, loading, lang]);
 
   // Batch-load saved public valuation summaries ONCE per listing set (ZERO external searches on list load!)
   useEffect(() => {
@@ -281,15 +313,7 @@ export default function App() {
     };
   }, [quickViewItem, listingValuationSummaries, lang]);
 
-  // Close Quick View on Escape
-  useEffect(() => {
-    if (!quickViewItem) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setQuickViewItem(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [quickViewItem]);
+  useDialog(Boolean(quickViewItem), () => setQuickViewItem(null), false);
 
   // Sync HTML dir & lang attributes on language switch
   useEffect(() => {
@@ -1493,10 +1517,54 @@ export default function App() {
     </div>
   );
 
+  const nasihWidget = (
+    <NasihFloatingWidget
+        key={`nasih-${currentSession?.accountId || 'guest'}`}
+        lang={lang}
+        role={role}
+        accessTier={accessTier}
+        canPublish={permissions.canPublishListing}
+        isOpen={nasihOpen}
+        showLauncher={!showWelcome}
+        onOpenChange={setNasihOpen}
+        pendingPrompt={pendingNasihPrompt}
+        onClearPendingPrompt={() => setPendingNasihPrompt(null)}
+        onFocusListingOnMap={handleFocusOnMap}
+        onFocusExternalPlaceOnMap={handleFocusExternalPlaceOnMap}
+        userCoords={userCoords}
+        onPublishDraft={handlePublishDraftFromNasih}
+        onSaveGuestDraft={(draft, userPriceNebu) =>
+          handleSaveGuestDraft({
+            door: draft.door,
+            track: draft.track,
+            titleAr: draft.titleAr,
+            titleEn: draft.titleEn,
+            descriptionAr: draft.descriptionAr,
+            descriptionEn: draft.descriptionEn,
+            conditionNoteAr: draft.conditionNoteAr,
+            governorateAr: draft.governorateAr,
+            governorateEn: draft.governorateEn,
+            neighborhoodAr: draft.neighborhoodAr,
+            neighborhoodEn: draft.neighborhoodEn,
+            valueNebu: userPriceNebu,
+          })
+        }
+        onOpenDiscoverValue={(q) =>
+          handleOpenDiscoverValue({
+            source: 'nasih',
+            initialQuery: q || '',
+          })
+        }
+        onRequestTierUpgrade={() => handleRequestVerification('publish_listing')}
+      />
+  );
+
   if (showWelcome) {
     return (
       <>
         <WelcomeScreen
+          isDark={isDark}
+          onToggleTheme={() => setIsDark(value => !value)}
           lang={lang}
           onToggleLang={() => setLang(lang === 'ar' ? 'en' : 'ar')}
           onUserLogin={() => {
@@ -1506,12 +1574,13 @@ export default function App() {
           onBrowseAsGuest={() => {
             setShowWelcome(false);
             setActiveTab('home');
+            pushNavHistory('home', null);
           }}
-          onOpenDemoMode={() => setDemoPanelOpen(true)}
+          onOpenDemoMode={() => { if (capabilities.demoEnabled) setDemoPanelOpen(true); }}
           onOpenDoor={(door) => { setShowWelcome(false); handleOpenDoorPage(door); }}
           onShowAllOpportunities={() => { setShowWelcome(false); handleShowAllOpportunities(); }}
           onDiscoverValue={() => { setShowWelcome(false); handleOpenDiscoverValue({ source: 'home' }); }}
-          onAskNasih={() => { setShowWelcome(false); setNasihOpen(true); }}
+          onAskNasih={() => setNasihOpen(true)}
           onNavigate={(tab) => { setShowWelcome(false); handleBottomNavSelect(tab); }}
         />
         <AuthConsentModal
@@ -1526,18 +1595,20 @@ export default function App() {
           onLogout={handleLogout}
         />
         <DemoControlPanel
-          isOpen={demoPanelOpen}
+          isOpen={capabilities.demoEnabled && demoPanelOpen}
           onClose={() => setDemoPanelOpen(false)}
           lang={lang}
           session={currentSession}
           onSwitchDemoState={handleSwitchDemoState}
           onExitDemoMode={handleExitDemoMode}
         />
+        {nasihWidget}
       </>
     );
   }
 
   return (
+    <>
     <div
       className={`min-h-screen w-full overflow-x-hidden flex flex-col ${
         isHomeView ? 'bg-[#071121] text-white' : 'bg-[#F8F9FB] text-slate-900'
@@ -1668,7 +1739,7 @@ export default function App() {
               </span>
             </button>
 
-            <button
+            {capabilities.demoEnabled && (<button
               type="button"
               data-header-demo-btn="true"
               onClick={() => setDemoPanelOpen(true)}
@@ -1686,7 +1757,7 @@ export default function App() {
               <span className="hidden md:inline">
                 {lang === 'ar' ? 'التحكيم' : 'Demo'}
               </span>
-            </button>
+            </button>)}
 
             <button
               type="button"
@@ -1741,7 +1812,9 @@ export default function App() {
       )}
 
       {/* Main Content Viewport */}
-      <main
+      <div data-demo-notice className="px-4 py-2 text-center text-xs bg-amber-50 text-amber-950 border-y border-amber-200">{lang === 'ar' ? 'نسخة تجريبية، البيانات والأشخاص افتراضيون، دون معاملات أو مدفوعات حقيقية.' : 'Demo build: data and people are fictional; no real transactions or payments.'}</div>
+      {routeError && <p role="alert" className="p-4 text-center">{routeError}</p>}
+      <ViewErrorBoundary resetKey={`${activeTab}:${activeDoorPage}`} lang={lang}><main
         className={
           isHomeView
             ? 'flex-1 w-full'
@@ -2168,6 +2241,8 @@ export default function App() {
 
                           <h3 className="mt-2 text-base font-bold leading-snug text-slate-900">
                             {lang === 'ar' ? item.titleAr : item.titleEn}
+                              {item.isDemoData && <span data-demo-badge className="ms-2 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-950">{lang === 'ar' ? 'بيانات تجريبية' : 'Demo data'}</span>}
+                              {item.availabilityStatus !== 'available' && <span className="ms-2 inline-block text-[10px] text-amber-800">{lang === 'ar' ? 'الإتاحة غير مؤكدة' : 'Availability unconfirmed'}</span>}
                           </h3>
 
                           {item.photos && item.photos.length > 0 && (
@@ -2558,7 +2633,7 @@ export default function App() {
             />
           </div>
         )}
-      </main>
+      </main></ViewErrorBoundary>
 
       {/* Refined Editorial Footer (Shown on Inner Pages, with clearance above BottomNavBar) */}
       {!isHomeView && (
@@ -2678,6 +2753,7 @@ export default function App() {
                 </div>
                 <h3 className="text-base font-bold leading-snug text-white">
                   {lang === 'ar' ? quickViewItem.titleAr : quickViewItem.titleEn}
+                {quickViewItem.isDemoData && <span data-demo-badge className="ms-2 rounded bg-amber-100 p-1 text-xs text-amber-950">{lang === 'ar' ? 'بيانات تجريبية' : 'Demo data'}</span>}
                 </h3>
               </div>
               <button
@@ -2942,46 +3018,6 @@ export default function App() {
         }}
       />
 
-      {/* Floating Nasih AI Assistant Widget */}
-      <NasihFloatingWidget
-        key={currentSession?.accountId || 'guest'}
-        lang={lang}
-        role={role}
-        accessTier={accessTier}
-        canPublish={permissions.canPublishListing}
-        isOpen={nasihOpen}
-        onOpenChange={setNasihOpen}
-        pendingPrompt={pendingNasihPrompt}
-        onClearPendingPrompt={() => setPendingNasihPrompt(null)}
-        onFocusListingOnMap={handleFocusOnMap}
-        onFocusExternalPlaceOnMap={handleFocusExternalPlaceOnMap}
-        userCoords={userCoords}
-        onPublishDraft={handlePublishDraftFromNasih}
-        onSaveGuestDraft={(draft, userPriceNebu) =>
-          handleSaveGuestDraft({
-            door: draft.door,
-            track: draft.track,
-            titleAr: draft.titleAr,
-            titleEn: draft.titleEn,
-            descriptionAr: draft.descriptionAr,
-            descriptionEn: draft.descriptionEn,
-            conditionNoteAr: draft.conditionNoteAr,
-            governorateAr: draft.governorateAr,
-            governorateEn: draft.governorateEn,
-            neighborhoodAr: draft.neighborhoodAr,
-            neighborhoodEn: draft.neighborhoodEn,
-            valueNebu: userPriceNebu,
-          })
-        }
-        onOpenDiscoverValue={(q) =>
-          handleOpenDiscoverValue({
-            source: 'nasih',
-            initialQuery: q || '',
-          })
-        }
-        onRequestTierUpgrade={() => handleRequestVerification('publish_listing')}
-      />
-
       {/* Auth, Consent & Graduated Verification Modal */}
       <AuthConsentModal
         isOpen={authModalOpen}
@@ -2997,7 +3033,7 @@ export default function App() {
 
       {/* Isolated Championship Demonstration Mode Control Panel */}
       <DemoControlPanel
-        isOpen={demoPanelOpen}
+        isOpen={capabilities.demoEnabled && demoPanelOpen}
         onClose={() => setDemoPanelOpen(false)}
         lang={lang}
         session={currentSession}
@@ -3005,5 +3041,7 @@ export default function App() {
         onExitDemoMode={handleExitDemoMode}
       />
     </div>
+    {nasihWidget}
+    </>
   );
 }

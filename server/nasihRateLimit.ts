@@ -15,6 +15,7 @@ export interface NasihRateLimitInput {
   operation: NasihRateLimitOperation;
   imageCount?: number;
   nowMs?: number;
+  speechCharacters?: number;
 }
 
 export interface NasihRateLimitDecision {
@@ -114,7 +115,9 @@ function isUnverifiedAccessScope(tier: AccessTier, verificationStatus: Verificat
 export function checkNasihRateLimit(input: NasihRateLimitInput): NasihRateLimitDecision {
   const now = input.nowMs ?? Date.now();
   const verificationStatus: VerificationStatus = input.verificationStatus ?? 'none';
-  const cost = computeNasihOperationCost(input.operation, input.imageCount ?? 0);
+  const cost = input.operation === 'tts' && typeof input.speechCharacters === 'number'
+    ? Math.max(0.2, Math.min(2, Math.ceil(input.speechCharacters / 400) * 0.2))
+    : computeNasihOperationCost(input.operation, input.imageCount ?? 0);
 
   if (input.operation === 'provider_status') {
     const isUnverified = isUnverifiedAccessScope(input.tier, verificationStatus);

@@ -1,3 +1,4 @@
+import { useDialog } from '../utils/useDialog.ts';
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
@@ -59,6 +60,7 @@ export const NebuTransferDrawer: React.FC<NebuTransferDrawerProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose, submitting]);
 
+  useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const trimmedRecipient = recipientId.trim();

@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: Arabic text never falls back to an English device voice
+ok 1 - Arabic text never falls back to an English device voice
+  ---
+  duration_ms: 1.722579
+  type: 'test'
+  ...
+# Subtest: speech is reported started only after the actual onstart event
+ok 2 - speech is reported started only after the actual onstart event
+  ---
+  duration_ms: 4.272019
+  type: 'test'
+  ...
+# Subtest: a silent speech engine returns a useful failure rather than a false success
+ok 3 - a silent speech engine returns a useful failure rather than a false success
+  ---
+  duration_ms: 25.30565
+  type: 'test'
+  ...
+# Subtest: closing or superseding speech suppresses stale callbacks
+ok 4 - closing or superseding speech suppresses stale callbacks
+  ---
+  duration_ms: 0.415319
+  type: 'test'
+  ...
+# Subtest: a request cancelled during voice loading never starts playback
+ok 5 - a request cancelled during voice loading never starts playback
+  ---
+  duration_ms: 0.326688
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40.136324

@@ -1,3 +1,4 @@
+import { useDialog } from '../utils/useDialog.ts';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Camera,
@@ -246,6 +247,7 @@ export const LiveCameraCaptureModal: React.FC<LiveCameraCaptureModalProps> = ({
     onClose();
   };
 
+  useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   return (

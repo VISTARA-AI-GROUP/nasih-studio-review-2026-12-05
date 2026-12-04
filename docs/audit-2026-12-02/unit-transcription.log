@@ -1,0 +1,43 @@
+{"timestamp":"2026-12-02T15:28:19.964Z","traceId":"tr_b3fd4fa0d67e","route":"/api/nasih/transcribe","operation":"nasih_transcribe_failover_khabeer","errorType":"ApiError","httpStatus":503,"errorCode":null,"category":"service_unavailable","model":"gemini-2.5-pro"}
+{"timestamp":"2026-12-02T15:28:19.968Z","traceId":"tr_c30f0f968ac2","route":"/api/nasih/transcribe","operation":"nasih_transcribe_failover_khabeer","errorType":"ApiError","httpStatus":503,"errorCode":null,"category":"service_unavailable","model":"gemini-2.5-pro"}
+{"timestamp":"2026-12-02T15:28:19.969Z","traceId":"tr_fb895ddc8687","route":"/api/nasih/transcribe","operation":"nasih_transcribe_failover_khabeer","errorType":"ApiError","httpStatus":503,"errorCode":null,"category":"service_unavailable","model":"gemini-3.8-flash"}
+TAP version 13
+# Subtest: transcription returns provider text with bounded generation and room for the full server deadline
+ok 1 - transcription returns provider text with bounded generation and room for the full server deadline
+  ---
+  duration_ms: 35.778851
+  type: 'test'
+  ...
+# Subtest: a busy primary model falls back once, with no hidden SDK retry loop
+ok 2 - a busy primary model falls back once, with no hidden SDK retry loop
+  ---
+  duration_ms: 4.486549
+  type: 'test'
+  ...
+# Subtest: provider failure is reported after bounded attempts instead of fabricating a transcript
+ok 3 - provider failure is reported after bounded attempts instead of fabricating a transcript
+  ---
+  duration_ms: 3.568457
+  type: 'test'
+  ...
+# Subtest: silent input never produces invented words
+ok 4 - silent input never produces invented words
+  ---
+  duration_ms: 1.029588
+  type: 'test'
+  ...
+# Subtest: normalized audio is a valid mono 16 kHz PCM WAV with bounded samples
+ok 5 - normalized audio is a valid mono 16 kHz PCM WAV with bounded samples
+  ---
+  duration_ms: 1.902832
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 64.75446

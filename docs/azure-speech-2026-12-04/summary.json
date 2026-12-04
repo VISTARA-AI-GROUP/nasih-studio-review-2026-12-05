@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-04",
+  "baseCommit": "122a8889963fdbf09dde627073a8c28906e9a7af",
+  "branch": "feature/nasih-azure-speech-2026-12-04",
+  "node": "22.23.5",
+  "checks": {
+    "typescript": "passed",
+    "productionBuild": "passed",
+    "existingServerChecks": 66,
+    "azureTests": 10,
+    "browserPlaybackAndCacheMp3": "passed",
+    "identityManifest": "passed"
+  },
+  "providerAndPlaybackMocked": true,
+  "liveAzureVerified": false,
+  "azureCredentialsAvailable": false,
+  "paidAiCalls": 0,
+  "publicDeployment": false,
+  "voiceProviderDecision": "pending auditory comparison requested by Hossam after Azure implementation"
+}

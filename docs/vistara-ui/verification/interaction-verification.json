@@ -1,0 +1,11 @@
+{
+  "executedAt": "2026-12-03T17:43:37Z",
+  "wabotiVisitorCalculator": "passed",
+  "wabotiUserEntry": "passed",
+  "sbawNasihRequiresLogin": "passed",
+  "sbawLoginOpensOriginalNasih": "passed",
+  "sbawAuthenticatedMatch": "passed",
+  "sbawLogoutRemovesAssistant": "passed",
+  "liveProviderCalled": false,
+  "realTransactions": false
+}

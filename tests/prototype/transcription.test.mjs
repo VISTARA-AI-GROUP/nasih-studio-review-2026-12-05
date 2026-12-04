@@ -57,7 +57,7 @@ test('transcription returns provider text with bounded generation and room for t
   assert.equal(calls[0].body.contents[0].parts[0].inlineData.data, audioBase64);
   const config = calls[0].body.generationConfig;
   assert.ok(config.maxOutputTokens <= 2048);
-  assert.equal(config.thinkingConfig.thinkingLevel, 'MINIMAL');
+  assert.equal(config.thinkingConfig.thinkingBudget, 128);
   assert.ok(TRANSCRIPTION_ATTEMPT_CAP_MS <= TRANSCRIPTION_SERVER_DEADLINE_MS);
   assert.ok(TRANSCRIPTION_CLIENT_TIMEOUT_MS >= TRANSCRIPTION_SERVER_DEADLINE_MS + 4000);
 });
@@ -66,7 +66,7 @@ test('a busy primary model falls back once, with no hidden SDK retry loop', asyn
   calls = [];
   replies = [{status: 503}, {text: 'I need a repair service.'}];
   const result = await runNasihTranscribe(audioBase64, 'audio/wav');
-  assert.equal(result.modelUsed, 'gemini-2.5-pro');
+  assert.equal(result.modelUsed, 'gemini-3.8-flash');
   assert.equal(result.transcript, 'I need a repair service.');
   assert.equal(calls.length, 2);
   assert.notEqual(calls[0].url, calls[1].url);

@@ -1,0 +1,115 @@
+{
+  "executedAt": "2026-12-03T18:26:24Z",
+  "scope": "shared entrance only; inert label, animated original NASIH icon, three compact controls; application-specific internal pages retained",
+  "liveProviderCalled": false,
+  "results": [
+    {
+      "app": "hagati",
+      "width": 320,
+      "height": 768,
+      "status": "passed",
+      "entryControls": 3,
+      "nasihVisibleWithoutScroll": true,
+      "nasihIconOnlyAction": true,
+      "image": "/workspace/deliverables/vistara-family-ui-2026-12-03/VISTARA-ENTRY-hagati-320-fd4fb65467b4.png",
+      "sha256": "fd4fb65467b45bcecfd6ced2a76e5e34074a4648765b20c3c5ee6314407c2018",
+      "artifactPath": "docs/vistara-ui/verification/VISTARA-ENTRY-hagati-320-fd4fb65467b4.png"
+    },
+    {
+      "app": "hagati",
+      "width": 390,
+      "height": 844,
+      "status": "passed",
+      "entryControls": 3,
+      "nasihVisibleWithoutScroll": true,
+      "nasihIconOnlyAction": true,
+      "image": "/workspace/deliverables/vistara-family-ui-2026-12-03/VISTARA-ENTRY-hagati-390-5a533727e200.png",
+      "sha256": "5a533727e2008fa5b72518555ba7f03b49aa5ff583231a0b900f0fca85076141",
+      "artifactPath": "docs/vistara-ui/verification/VISTARA-ENTRY-hagati-390-5a533727e200.png"
+    },
+    {
+      "app": "hagati",
+      "width": 1440,
+      "height": 1000,
+      "status": "passed",
+      "entryControls": 3,
+      "nasihVisibleWithoutScroll": true,
+      "nasihIconOnlyAction": true,
+      "image": "/workspace/deliverables/vistara-family-ui-2026-12-03/VISTARA-ENTRY-hagati-1440-4a021e2becee.png",
+      "sha256": "4a021e2becee7076024bd2a64c745ca7f2b398d1eccb789280e303275ccc71fa",
+      "artifactPath": "docs/vistara-ui/verification/VISTARA-ENTRY-hagati-1440-4a021e2becee.png"
+    },
+    {
+      "app": "waboti",
+      "width": 320,
+      "height": 768,
+      "status": "passed",
+      "entryControls": 3,
+      "nasihVisibleWithoutScroll": true,
+      "nasihIconOnlyAction": true,
+      "image": "/workspace/deliverables/vistara-family-ui-2026-12-03/VISTARA-ENTRY-waboti-320-f51de6446dd9.png",
+      "sha256": "f51de6446dd965229a67b7fd45e486b315abb9728f307fc18d17744ac457f900",
+      "artifactPath": "docs/vistara-ui/verification/VISTARA-ENTRY-waboti-320-f51de6446dd9.png"
+    },
+    {
+      "app": "waboti",
+      "width": 390,
+      "height": 844,
+      "status": "passed",
+      "entryControls": 3,
+      "nasihVisibleWithoutScroll": true,
+      "nasihIconOnlyAction": true,
+      "image": "/workspace/deliverables/vistara-family-ui-2026-12-03/VISTARA-ENTRY-waboti-390-127d9f2f7cda.png",
+      "sha256": "127d9f2f7cdaa9df725344e1b87e78ef5ce8f7ea9e9b7339708fb1543018728f",
+      "artifactPath": "docs/vistara-ui/verification/VISTARA-ENTRY-waboti-390-127d9f2f7cda.png"
+    },
+    {
+      "app": "waboti",
+      "width": 1440,
+      "height": 1000,
+      "status": "passed",
+      "entryControls": 3,
+      "nasihVisibleWithoutScroll": true,
+      "nasihIconOnlyAction": true,
+      "image": "/workspace/deliverables/vistara-family-ui-2026-12-03/VISTARA-ENTRY-waboti-1440-503bd476bdb6.png",
+      "sha256": "503bd476bdb682c36ab61915b7cdaa3dbcd0a5c94fce3c94c07e13c823b58a4a",
+      "artifactPath": "docs/vistara-ui/verification/VISTARA-ENTRY-waboti-1440-503bd476bdb6.png"
+    },
+    {
+      "app": "sbaw",
+      "width": 320,
+      "height": 768,
+      "status": "passed",
+      "entryControls": 3,
+      "nasihVisibleWithoutScroll": true,
+      "nasihIconOnlyAction": true,
+      "image": "/workspace/deliverables/vistara-family-ui-2026-12-03/VISTARA-ENTRY-sbaw-320-36fd6d9306dd.png",
+      "sha256": "36fd6d9306ddaf7b1bd5810e9440c3ccb8173b77aa3ceef0aad37bc91e264eab",
+      "artifactPath": "docs/vistara-ui/verification/VISTARA-ENTRY-sbaw-320-36fd6d9306dd.png"
+    },
+    {
+      "app": "sbaw",
+      "width": 390,
+      "height": 844,
+      "status": "passed",
+      "entryControls": 3,
+      "nasihVisibleWithoutScroll": true,
+      "nasihIconOnlyAction": true,
+      "image": "/workspace/deliverables/vistara-family-ui-2026-12-03/VISTARA-ENTRY-sbaw-390-61b4c82da3f2.png",
+      "sha256": "61b4c82da3f2c108d029ed0253c10d08808404462478d97dcc13d0bbc2ba15d4",
+      "artifactPath": "docs/vistara-ui/verification/VISTARA-ENTRY-sbaw-390-61b4c82da3f2.png"
+    },
+    {
+      "app": "sbaw",
+      "width": 1440,
+      "height": 1000,
+      "status": "passed",
+      "entryControls": 3,
+      "nasihVisibleWithoutScroll": true,
+      "nasihIconOnlyAction": true,
+      "image": "/workspace/deliverables/vistara-family-ui-2026-12-03/VISTARA-ENTRY-sbaw-1440-2fd22047e66a.png",
+      "sha256": "2fd22047e66a929ab9ea42bbfe7a0f77f2838bc801df8ba4bf7bf289f8be69bb",
+      "artifactPath": "docs/vistara-ui/verification/VISTARA-ENTRY-sbaw-1440-2fd22047e66a.png"
+    }
+  ]
+}
