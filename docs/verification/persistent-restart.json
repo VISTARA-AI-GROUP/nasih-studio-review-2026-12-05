@@ -1,0 +1,10 @@
+{
+  "executedAt": "2026-12-03T11:04:58.704Z",
+  "passed": true,
+  "sameDiskProcessRestart": true,
+  "sessionRetained": true,
+  "walletUnchanged": true,
+  "listingCount": 18,
+  "engineRunCount": 3,
+  "managedDatabaseOrRedeployVerified": false
+}

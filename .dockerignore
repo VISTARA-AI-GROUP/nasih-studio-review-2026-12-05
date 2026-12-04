@@ -1,0 +1,14 @@
+.git
+node_modules
+dist
+data
+.env
+.env.*
+!.env.example
+.aistudio
+.checkpoints
+.gmp_cache
+.backups
+docs/verification/*.png
+docs/verification/*.log
+*.zip

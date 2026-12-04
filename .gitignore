@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Production build outputs
+dist/
+build/
+
+# Testing and coverage
+coverage/
+
+# Logs and runtime dumps
+*.log
+
+# Environment and secrets (preserve root .env.example placeholder only)
+.env*
+**/.env*
+!.env.example
+!/.env.example
+*/.env*
+*/.env.example
+**/*/.env*
+**/*/.env.example
+
+# Runtime databases and private data
+data/
+data/**
+
+# Local backups and checkpoints
+.backups/
+.backups/**
+.backups/**/.env*
+.backups/**/.env.example
+.aistudio/
+.aistudio/**
+.aistudio/**/.env*
+.aistudio/**/.env.example
+
+# Public sync text dumps
+public/assets/aistudio/HMM-SYNC-*.txt
+public/assets/aistudio/HMM-TEST*.txt
+
+# Operating system files
+.DS_Store
+

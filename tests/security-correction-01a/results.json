@@ -1,0 +1,84 @@
+[
+  {
+    "id": "SEC-01",
+    "title": "Valuation scheduler rejects call without operator token",
+    "status": "PASSED",
+    "details": "Status: 403",
+    "timestamp": "2026-11-28T12:45:43.940Z"
+  },
+  {
+    "id": "SEC-02",
+    "title": "Valuation scheduler rejects institution customer session",
+    "status": "PASSED",
+    "details": "Status: 403",
+    "timestamp": "2026-11-28T12:45:43.951Z"
+  },
+  {
+    "id": "SEC-03",
+    "title": "Valuation scheduler rejects invalid operator token",
+    "status": "PASSED",
+    "details": "Status: 403",
+    "timestamp": "2026-11-28T12:45:43.955Z"
+  },
+  {
+    "id": "SEC-04",
+    "title": "Valuation scheduler with valid token",
+    "status": "BLOCKED",
+    "details": "No token in .env"
+  },
+  {
+    "id": "SEC-05",
+    "title": "Engine monitor tick rejects call without operator token",
+    "status": "PASSED",
+    "details": "Status: 403",
+    "timestamp": "2026-11-28T12:45:43.960Z"
+  },
+  {
+    "id": "SEC-06",
+    "title": "Engine monitor tick rejects institution customer session",
+    "status": "PASSED",
+    "details": "Status: 403",
+    "timestamp": "2026-11-28T12:45:43.967Z"
+  },
+  {
+    "id": "SEC-07",
+    "title": "Engine monitor tick with valid token",
+    "status": "BLOCKED",
+    "details": "No token in .env"
+  },
+  {
+    "id": "SEC-08",
+    "title": "Demo control cannot grant production or operator privileges",
+    "status": "PASSED",
+    "details": "Status: 403",
+    "timestamp": "2026-11-28T12:45:43.972Z"
+  },
+  {
+    "id": "SEC-09",
+    "title": "WABOTI handover QR rejects Level 1 unverified account",
+    "status": "PASSED",
+    "details": "Status: 401",
+    "timestamp": "2026-11-28T12:45:43.986Z"
+  },
+  {
+    "id": "SEC-10",
+    "title": "WABOTI handover QR rejects Level 2 phone-verified account (requires Level 3 KYC)",
+    "status": "PASSED",
+    "details": "Status: 401",
+    "timestamp": "2026-11-28T12:45:43.994Z"
+  },
+  {
+    "id": "SEC-11",
+    "title": "WABOTI handover QR returns 404 for non-existent shipment",
+    "status": "PASSED",
+    "details": "Status: 404",
+    "timestamp": "2026-11-28T12:45:44.001Z"
+  },
+  {
+    "id": "SEC-12",
+    "title": "System operations reject truncated or prefix token",
+    "status": "PASSED",
+    "details": "Status: 403",
+    "timestamp": "2026-11-28T12:45:44.003Z"
+  }
+]

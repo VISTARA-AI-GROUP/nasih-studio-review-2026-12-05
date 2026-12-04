@@ -1,0 +1,17 @@
+{
+  "release": "0.1.0",
+  "branch": "prototype/unified-2026-11-30",
+  "baseCommit": "df189d441844d608bf8b692e6d0933718e88166b",
+  "automatedChecks": 55,
+  "automatedPassed": 55,
+  "browserMatrixPassed": 4,
+  "browserMatrixTotal": 4,
+  "liveNasihVerified": true,
+  "liveEngineVerified": true,
+  "liveMarketStatus": "source_unavailable",
+  "marketRangeInvented": false,
+  "hostedPreviewUrl": null,
+  "previewKind": "Independent runnable source + production build",
+  "node": "22.23.5",
+  "npm": "10.9.11"
+}

@@ -1,0 +1,121 @@
+{
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "successRate": "100.0%",
+  "minDurationSec": 13.47,
+  "maxDurationSec": 27.75,
+  "avgDurationSec": 19.55,
+  "tests": [
+    {
+      "id": "Q01",
+      "category": "ترحيب واستفسار أولي بسيط",
+      "status": "PASSED",
+      "httpStatus": 200,
+      "durationSec": 13.468,
+      "modelUsed": "gemini-3.8-flash",
+      "providerUsed": "khabeer",
+      "replyLength": 334,
+      "replySample": "وعليكم السلام ورحمة الله وبركاته! أهلاً بك، أنا بخير والحمد لله ومستعد لمساعدتك.\n\nأنا \"ناصح\"، مستشار..."
+    },
+    {
+      "id": "Q02",
+      "category": "عرض سلعة (HAVE) ووصف حالتها",
+      "status": "PASSED",
+      "httpStatus": 200,
+      "durationSec": 18.203,
+      "modelUsed": "gemini-3.8-flash",
+      "providerUsed": "khabeer",
+      "replyLength": 1317,
+      "replySample": "نود إحاطتك أولاً بكل شفافية أن خدمة البحث الحي عبر الويب غير متاحة حالياً للتأكد من أحدث أسعار السوق..."
+    },
+    {
+      "id": "Q03",
+      "category": "طلب احتياج (NEED) مع تحديد المواصفات",
+      "status": "PASSED",
+      "httpStatus": 200,
+      "durationSec": 18.845,
+      "modelUsed": "gemini-3.8-flash",
+      "providerUsed": "khabeer",
+      "replyLength": 987,
+      "replySample": "أهلاً بك يا فندم في منصة «حاجاتي ومحتاجاتي». متطلباتك للبرمجة والدراسة (معالج Core i5/i7 ورامات 16GB..."
+    },
+    {
+      "id": "Q04",
+      "category": "دائرة ترقية واستبدال متعدد الأطراف",
+      "status": "PASSED",
+      "httpStatus": 200,
+      "durationSec": 19.817,
+      "modelUsed": "gemini-3.8-flash",
+      "providerUsed": "khabeer",
+      "replyLength": 1190,
+      "replySample": "أود توضيح أن البحث الخارجي المباشر عبر الإنترنت غير متاح حالياً للوصول إلى أسعار السوق الحية، كما يُ..."
+    },
+    {
+      "id": "Q05",
+      "category": "بحث داخلي ومطابقة مع السلع المعروضة",
+      "status": "PASSED",
+      "httpStatus": 200,
+      "durationSec": 14.153,
+      "modelUsed": "gemini-3.8-flash",
+      "providerUsed": "khabeer",
+      "replyLength": 667,
+      "replySample": "أهلاً بك! نعم، يوجد عرض مسجل حالياً على المنصة في نطاق القاهرة:\n\n* **العرض المتاح:** ثلاجة شارب إنفر..."
+    },
+    {
+      "id": "Q06",
+      "category": "استفسار عن وحدة نبو (NEBU) والمحفظة",
+      "status": "PASSED",
+      "httpStatus": 200,
+      "durationSec": 24.133,
+      "modelUsed": "gemini-3.8-flash",
+      "providerUsed": "khabeer",
+      "replyLength": 853,
+      "replySample": "أهلاً بك! نظام **«نِبو» (NEBU)** صُمم ليجعل التبادل بين الناس سهلاً، عادلاً، ومحمياً داخل منصة «حاجا..."
+    },
+    {
+      "id": "Q07",
+      "category": "استفسار عن الشحن والمعاينة عبر وبوتي WABOTI",
+      "status": "PASSED",
+      "httpStatus": 200,
+      "durationSec": 18.681,
+      "modelUsed": "gemini-3.8-flash",
+      "providerUsed": "khabeer",
+      "replyLength": 1379,
+      "replySample": "في منصة **\"حاجاتي ومحتاجاتي\"**، تخضع عمليات التبادل لمنظومة واضحة وموثقة تضمن حقوق الطرفين قبل إتمام..."
+    },
+    {
+      "id": "Q08",
+      "category": "طلب تقييم وتثمين لسلعة مستعملة",
+      "status": "PASSED",
+      "httpStatus": 200,
+      "durationSec": 19.147,
+      "modelUsed": "gemini-3.8-flash",
+      "providerUsed": "khabeer",
+      "replyLength": 827,
+      "replySample": "أهلاً بك يا فندم في **حاجاتي ومحتاجاتي**!\n\nبالنسبة لدراجات **ترينكس (Trinx)** متعددة السرعات في السو..."
+    },
+    {
+      "id": "Q09",
+      "category": "سؤال مركب (تبادل مهارات + سلع)",
+      "status": "PASSED",
+      "httpStatus": 200,
+      "durationSec": 27.747,
+      "modelUsed": "gemini-3.8-flash",
+      "providerUsed": "khabeer",
+      "replyLength": 814,
+      "replySample": "أهلاً بك يا فندم! **نعم بكل تأكيد، تبادل الخدمات والمهارات هو جوهر منصة «حاجاتي ومحتاجاتي» (الناس لل..."
+    },
+    {
+      "id": "Q10",
+      "category": "فلسفة المنصة وروح الناس للناس",
+      "status": "PASSED",
+      "httpStatus": 200,
+      "durationSec": 21.282,
+      "modelUsed": "gemini-3.8-flash",
+      "providerUsed": "khabeer",
+      "replyLength": 1747,
+      "replySample": "نود التنويه أولاً إلى أن خدمة البحث المباشر عبر الإنترنت غير متاحة لحظياً في هذه الجلسة، ولكن يسعدني..."
+    }
+  ]
+}

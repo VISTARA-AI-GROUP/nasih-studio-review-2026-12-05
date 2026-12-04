@@ -1,0 +1,194 @@
+{
+  "protocolReference": "HMM-OPS-NEBU-WABOTI-2.1-2026-11-12",
+  "executedAt": "2026-11-28T12:45:44.098Z",
+  "baseUrl": "http://localhost:3000",
+  "tests": [
+    {
+      "id": "C01",
+      "name": "Welcome screen initial guest state",
+      "status": "passed",
+      "details": {
+        "sessionStatus": 200,
+        "authenticated": false,
+        "effectiveTier": "guest",
+        "note": "UI visual rendering verified separately in browser suite"
+      }
+    },
+    {
+      "id": "C02",
+      "name": "Guest browsing without registration",
+      "status": "passed",
+      "details": {
+        "status": 200,
+        "listingsCount": 11
+      }
+    },
+    {
+      "id": "C04",
+      "name": "Guest access to anonymised circles",
+      "status": "passed",
+      "details": {
+        "circlesCount": 2,
+        "circlesAnonymised": true,
+        "sampleParticipant": "طرف مشارك أ"
+      }
+    },
+    {
+      "id": "C14",
+      "name": "Personal balances protected from guests",
+      "status": "passed",
+      "details": {
+        "wallet": null,
+        "walletHiddenForAccessLevel": true
+      }
+    },
+    {
+      "id": "C03",
+      "name": "Guest access to NASIH",
+      "status": "failed",
+      "details": {
+        "status": 504
+      }
+    },
+    {
+      "id": "C05",
+      "name": "Guest cannot publish active listings (even with spoofed body tier)",
+      "status": "passed",
+      "details": {
+        "httpStatus": 401,
+        "code": "SESSION_REQUIRED"
+      }
+    },
+    {
+      "id": "C06",
+      "name": "Guest drafts do not affect active matching",
+      "status": "passed",
+      "details": {
+        "engineActivateHttpStatus": 401,
+        "code": "SESSION_REQUIRED"
+      }
+    },
+    {
+      "id": "C15",
+      "name": "Registration consent controls are separate and optional marketing stays unchecked",
+      "status": "passed",
+      "details": {
+        "noTermsStatus": 400,
+        "noPrivacyStatus": 400,
+        "okConsentStatus": 201
+      }
+    },
+    {
+      "id": "C07",
+      "name": "Google registration does not grant phone verification",
+      "status": "passed",
+      "details": {
+        "regStatus": 201,
+        "phoneVerified": false,
+        "publishStatus": 403,
+        "publishCode": "PHONE_VERIFICATION_REQUIRED"
+      }
+    },
+    {
+      "id": "C12",
+      "name": "Account type (Company/Institution) remains independent of verification",
+      "status": "passed",
+      "details": {
+        "companyTier": "registered",
+        "companyKyc": "none",
+        "instTier": "registered",
+        "instKyc": "none"
+      }
+    },
+    {
+      "id": "C08",
+      "name": "Phone verification permits publication without KYC",
+      "status": "passed",
+      "details": {
+        "phoneStatus": 200,
+        "accessTier": "phone",
+        "kycStatus": "none",
+        "publishStatus": 201
+      }
+    },
+    {
+      "id": "C09",
+      "name": "Unverified / non-KYC users cannot interact or negotiate inside circles",
+      "status": "passed",
+      "details": {
+        "circleApproveStatus": 403,
+        "code": "KYC_VERIFICATION_REQUIRED"
+      }
+    },
+    {
+      "id": "C10",
+      "name": "Unverified / non-KYC users cannot execute NEBU financial operations",
+      "status": "passed",
+      "details": {
+        "topupStatus": 403,
+        "transferStatus": 403,
+        "maatStatus": 403
+      }
+    },
+    {
+      "id": "C11",
+      "name": "Pending/Needs-Info/Suspended KYC states do not grant verified privileges",
+      "status": "passed",
+      "details": {
+        "kycSubmitStatus": 202,
+        "pendingCircleStatus": 403,
+        "pendingTopupStatus": 403,
+        "needsInfoCircleStatus": 403,
+        "suspendedPublishStatus": 403
+      }
+    },
+    {
+      "id": "C13",
+      "name": "Demonstration controls and client requests cannot grant production privileges",
+      "status": "passed",
+      "details": {
+        "patchEscStatus": 403,
+        "postEscStatus": 403,
+        "demoProdAttemptStatus": 403,
+        "demoProductionFlag": false,
+        "demoAccountFlag": true
+      }
+    },
+    {
+      "id": "C16",
+      "name": "NASIH cannot bypass permissions",
+      "status": "failed",
+      "details": {
+        "status": 429
+      }
+    },
+    {
+      "id": "C17",
+      "name": "Logout revokes token and restores guest permissions",
+      "status": "passed",
+      "details": {
+        "logoutStatus": 200,
+        "revoked": true,
+        "afterAuth": false,
+        "afterTier": "guest",
+        "afterWallet": null
+      }
+    },
+    {
+      "id": "C20",
+      "name": "Regression check of core server endpoints (health, ready, valuation)",
+      "status": "passed",
+      "details": {
+        "healthStatus": 200,
+        "readyStatus": 200,
+        "valuationStatus": 200
+      }
+    }
+  ],
+  "summary": {
+    "passed": 16,
+    "failed": 2,
+    "blocked": 0,
+    "total": 18
+  }
+}

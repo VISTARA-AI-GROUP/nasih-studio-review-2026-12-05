@@ -1,0 +1,22 @@
+{
+  "executedAt": "2026-11-30T11:25:25Z",
+  "status": 201,
+  "durationMs": 8807,
+  "aiMode": "ai_semantic_and_verified",
+  "providerUsed": "khabeer",
+  "modelUsed": "gemini-2.5-pro",
+  "notice": null,
+  "proposalKinds": [
+    "conditional_alternative",
+    "conditional_alternative"
+  ],
+  "counts": {
+    "direct": 0,
+    "mutual": 0,
+    "circles": 0,
+    "oneWayLeads": 0,
+    "conditionalAlternatives": 2,
+    "totalActionable": 2
+  },
+  "privateSearch": true
+}

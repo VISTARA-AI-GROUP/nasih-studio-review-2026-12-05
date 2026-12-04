@@ -1,0 +1,19 @@
+services:
+  hagati:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HAGATI_DATA_DIR: /data
+      KHABEER_API_KEY: ${KHABEER_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_MAPS_SERVER_API_KEY: ${GOOGLE_MAPS_SERVER_API_KEY:-}
+      SESSION_HMAC_SECRET: ${SESSION_HMAC_SECRET:-}
+      SYSTEM_OPERATOR_TOKEN: ${SYSTEM_OPERATOR_TOKEN:-}
+    volumes:
+      - hagati-state:/data
+    restart: unless-stopped
+volumes:
+  hagati-state:

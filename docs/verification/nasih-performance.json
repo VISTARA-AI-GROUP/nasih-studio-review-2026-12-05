@@ -1,0 +1,171 @@
+{
+  "suite": "NASIH PHASE 02 PERFORMANCE, STABILITY & COST MOCK TESTS",
+  "executedAt": "2026-12-03T11:04:51.316Z",
+  "paidApiQuotaConsumed": 0,
+  "totalTests": 12,
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "id": "P02-T01",
+      "title": "Normal text chat uses compact liveContext, enforces 80-word cap, and executes exactly 1 AI call",
+      "category": "latency_and_parallelism",
+      "status": "passed",
+      "durationMs": 24,
+      "details": {
+        "apiCallsCount": 1,
+        "wordCount": 80,
+        "contextBytes": 637
+      }
+    },
+    {
+      "id": "P02-T02",
+      "title": "Multi-image (2 photos) + web_research runs Vision & heuristic web search in parallel well within 52s budget",
+      "category": "latency_and_parallelism",
+      "status": "passed",
+      "durationMs": 95,
+      "details": {
+        "responseTimeMs": 95,
+        "visionExtractionMs": 72,
+        "apiCallsBreakdown": {
+          "model": 2,
+          "vision": 1,
+          "webResearch": 1,
+          "places": 0
+        },
+        "overlapDeltaMs": 0
+      }
+    },
+    {
+      "id": "P02-T03",
+      "title": "Budget guard blocks Tier-2 research & late fallback when remaining deadline is insufficient (returns 504)",
+      "category": "latency_and_parallelism",
+      "status": "passed",
+      "durationMs": 17,
+      "details": {
+        "visionCalled": 0,
+        "webCalled": 0,
+        "modelCalled": 0
+      }
+    },
+    {
+      "id": "P02-T04",
+      "title": "Failover stops immediately on 401 auth errors and 429 quota/rate-limits on a provider, respects Retry-After, and fails over cleanly",
+      "category": "failover_and_quota",
+      "status": "passed",
+      "durationMs": 30,
+      "details": {
+        "failoverModels": [
+          "khabeer:kh-model-1",
+          "gemini:gemini-2.5-flash"
+        ],
+        "cooldownSkippedAttempts": [
+          "gemini:gemini-2.5-flash"
+        ],
+        "authAndQuotaAttempts": [
+          "khabeer:kh-a1",
+          "gemini:gem-1"
+        ],
+        "propagatedRetryAfterSec": 27
+      }
+    },
+    {
+      "id": "P02-T05",
+      "title": "Primary 503 transient outage fails over to backup provider and reports accurate API call breakdown",
+      "category": "failover_and_quota",
+      "status": "passed",
+      "durationMs": 3,
+      "details": {
+        "calls": [
+          "khabeer",
+          "gemini"
+        ],
+        "providerUsed": "gemini",
+        "modelCalls": 2
+      }
+    },
+    {
+      "id": "P02-T06",
+      "title": "Mid-flight client AbortSignal cancels active generation and blocks fallback retries",
+      "category": "dedup_and_cancellation",
+      "status": "passed",
+      "durationMs": 36,
+      "details": {
+        "modelAttempts": 1,
+        "abortedCleanly": true
+      }
+    },
+    {
+      "id": "P02-T07",
+      "title": "NasihStreamTextFilter handles ordinary <<< safely, suppresses split hidden tags, and matches final done.reply exactly",
+      "category": "streaming_and_prompt_isolation",
+      "status": "passed",
+      "durationMs": 27,
+      "details": {
+        "streamedWordCount": 10,
+        "streamMatchesDoneExact": true,
+        "draftExtractedCleanly": true
+      }
+    },
+    {
+      "id": "P02-T08",
+      "title": "External web_research and local_service places data are sanitized and isolated inside untrusted XML fences",
+      "category": "streaming_and_prompt_isolation",
+      "status": "passed",
+      "durationMs": 29,
+      "details": {
+        "webFenceIsolated": true,
+        "placesFenceIsolated": true
+      }
+    },
+    {
+      "id": "P02-T09",
+      "title": "HTTP caller-scoped requestId dedup blocks concurrent duplicates (409), replays same-caller cache cleanly (0 AI calls), and blocks cross-caller sharing",
+      "category": "dedup_and_cancellation",
+      "status": "passed",
+      "durationMs": 214,
+      "details": {
+        "concurrentSecondStatus": 409,
+        "sameCallerReplayDeduplicated": true,
+        "crossCallerIsolated": true,
+        "totalBackendExecutions": 2
+      }
+    },
+    {
+      "id": "P02-T10",
+      "title": "Unverified session rotation from one IP is blocked by UNVERIFIED_IP_CEILING_PER_MIN (18/min) while verified accounts remain unaffected up to IP safety ceiling",
+      "category": "rate_limit_and_http",
+      "status": "passed",
+      "durationMs": 1,
+      "details": {
+        "blockedAtAttempt": 19,
+        "scopeBlocked": "unverified_ip_ceiling",
+        "verifiedUserOnSameIpAllowed": true
+      }
+    },
+    {
+      "id": "P02-T11",
+      "title": "NasihFloatingWidget disables unconditional SSE->/chat fallback after stream opens or partial deltas, preserves partial text, and wires requestId + Stop button",
+      "category": "dedup_and_cancellation",
+      "status": "passed",
+      "durationMs": 1,
+      "details": {
+        "verifiedGuards": 7
+      }
+    },
+    {
+      "id": "P02-T12",
+      "title": "Running local server on port 3000 rejects empty/oversized inputs & anonymous provider probes with 0 paid API calls",
+      "category": "rate_limit_and_http",
+      "status": "passed",
+      "durationMs": 14,
+      "details": {
+        "anonymousProbeStatus": 403,
+        "emptyChatStatus": 400,
+        "emptyStreamStatus": 400,
+        "badMimeStreamStatus": 400,
+        "paidApiQuotaUsed": 0
+      }
+    }
+  ]
+}

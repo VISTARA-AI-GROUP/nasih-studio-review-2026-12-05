@@ -1,0 +1,631 @@
+{
+  "origin": "Antigravity",
+  "archive_name": "hagati-antigravity-latest.zip.zip",
+  "archive_sha256": "637b535f6e56885cd5910deaf3dd8b29dd71f5d1a383fabe2580982f082f6e83",
+  "files": [
+    {
+      "path": ".env.example",
+      "bytes": 548,
+      "sha256": "89b0a2475cc608ca20aad7f2b127ce9f4aabccb3437eb44426150fcfba294fb0",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 73,
+      "sha256": "db691f14fcf678985362a42c6aedb581e42cd6bb99962ce1b44aea460fb2a4df",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "bun.lock",
+      "bytes": 95220,
+      "sha256": "4a50b07d0d4f30607b6138c12b03ff91b7d4e105fc69874a684dfe287f455e9c",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "index.html",
+      "bytes": 1610,
+      "sha256": "5e3d8acd62e04a40f01f3e49db2d0e1daf46ba04a2f071a229d7a53e890c0cff",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "metadata.json",
+      "bytes": 483,
+      "sha256": "f3db4db99a61d6eff7a37b7ff3aab2e0f48e6cc39de8c51078798ca78e51910f",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "package.json",
+      "bytes": 1193,
+      "sha256": "6ad3618c11bc2d941dc67591b3bbb398eb421a41f1bd3388572a288edb7dacf8",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 99220,
+      "sha256": "3a22a99434cfd4cf1e3ec582502e699cd76a06df2691f02fa976365205223ae5",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "public/assets/aistudio/hagati-royal-gold-v4_4f880003.png",
+      "bytes": 1028742,
+      "sha256": "4f880003c42ced12ba481c082a7389f02e180d321f44776116c56ad7858a72eb",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "public/assets/aistudio/NASIH_Needs_And_Services_Policy_AR_2b4ba55a.txt",
+      "bytes": 7260,
+      "sha256": "2b4ba55a83ec11749f427f1a3d1287d6c68ad8180b5f9e48126a05871714f5b9",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "public/assets/aistudio/nasih-logo_a233c6f5.png",
+      "bytes": 133116,
+      "sha256": "a233c6f540e377748da07fb099779ca38871b77ba6ab98ec7f6bbcd5e12dc5b7",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "README.md",
+      "bytes": 5617,
+      "sha256": "5816ff526720bfaccef081f054649743549daad96b71cd998e644c591a342606",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "server.ts",
+      "bytes": 69933,
+      "sha256": "a1012fa23510dee1503da37c0ada32890beb886859052ec1bdb8e46427801d6f",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "server/database.ts",
+      "bytes": 74106,
+      "sha256": "f17d44263966f017af701166bf2d2370602c82e0e1220e5385531549af5ac1ce",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "server/nasih.ts",
+      "bytes": 96177,
+      "sha256": "c603e227de2ae2ce36de397abefb189b12e10584b539a5930537b5f4073fdb8b",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "server/opportunityEngine.ts",
+      "bytes": 97974,
+      "sha256": "68c8d05e784ff05039b1a81caeafa63d719835d8de258167e6aecf9a713f54b6",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "server/security.ts",
+      "bytes": 4761,
+      "sha256": "40f04a07badd5d235a6bc73e7f6b2625bc1a89940f2f96b949ad5a2c1c418aa2",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "server/valuationConnectors.ts",
+      "bytes": 49548,
+      "sha256": "2d9d58056cf7819f68b82f2bea7e5f58840d6842140af5deaf90900836293d8d",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "server/valuationService.ts",
+      "bytes": 65134,
+      "sha256": "a49421fd3952588544860b8dce82c84ea11a99fb203feb90ed570f98f1f28fa8",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "server/webResearch.ts",
+      "bytes": 17469,
+      "sha256": "a7957752a526c869d822426b9ac5a2e37c4fe1fd00ca11718d3c631ba9ecf7e5",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/App.tsx",
+      "bytes": 120497,
+      "sha256": "e7b1486d88045b8537957a8953857346f2eaea35b57807317a43b87ba8748c76",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/assets/images/aivazovsky_back_label_1795767727080.jpg",
+      "bytes": 1037820,
+      "sha256": "7cfbf4b96774b1162b5afd308c26ba0324e296413c11529af4e36cce396ac634",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/assets/images/aivazovsky_test_painting_1795767702445.jpg",
+      "bytes": 1016441,
+      "sha256": "b98255c5d2c155f9cd613d2fa7889434f13e984ca9444acb2c6be5a7065b86c7",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/BottomNavBar.tsx",
+      "bytes": 2929,
+      "sha256": "a0cadfef7980770288708df62b3c5dd5fc19275188a9bc57d3cf768b2db056df",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/CirclesView.tsx",
+      "bytes": 36088,
+      "sha256": "8fa98cb4c7db9af53d7d6c690048996282072dcb3e5bdd4e59e36a87ad999284",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/DiscoverValueView.tsx",
+      "bytes": 52377,
+      "sha256": "3c89cafb16e8454087308d1ad369449c1d94350471d91d19a8e8a1b9506017fb",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/DoorWorkspaceView.tsx",
+      "bytes": 130637,
+      "sha256": "31b164b4c8782ba07ad33bd538b23f8a2f60d068791cf67dd78ac73d75e5735d",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/EngineRunPanel.tsx",
+      "bytes": 28577,
+      "sha256": "8df823a5218bb416ecd015325a4316fd6205ab3a9b4b50ee4a1fd273b11604e1",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/HandoverQRScanner.tsx",
+      "bytes": 24126,
+      "sha256": "952df7dbd0d5ef74d1a141702d7ecea79b52e168bb47de327d5685a1d52ccb02",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/HomeStartView.tsx",
+      "bytes": 21816,
+      "sha256": "3c200e9af7db18156a779a9ec117b409aefb9d55d98a7bce658586d613f24b67",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/LiveCameraCaptureModal.tsx",
+      "bytes": 14335,
+      "sha256": "e04a96306c313cff5a7579eedbc5a21df040fc02f35770d9cfba8362a33692c5",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/NasihFloatingWidget.tsx",
+      "bytes": 99493,
+      "sha256": "329126598aed410a66adc6e1b10e3294cbb4dd7ab13d8a569015b648a8d696bd",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/NebuTransferDrawer.tsx",
+      "bytes": 17482,
+      "sha256": "6451fbb6c455a89fd994ff82e930674e3cdf14d79252ae73169a480f0c2036fd",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/NebuWalletView.tsx",
+      "bytes": 16887,
+      "sha256": "3ae635cd98907cf32152dc699399a3fa518fe39c329a7f4556d9140f43657051",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/OpportunityMap.tsx",
+      "bytes": 55461,
+      "sha256": "e39bfcb244eb2dc45cf87784936035bb29937a325cfd3248361c4c239590cef5",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/PathsAndLogisticsView.tsx",
+      "bytes": 55423,
+      "sha256": "674420e1a278fa80715ab24b8b433206570ad64418d149a9734586b638d4d413",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/PostListingModal.tsx",
+      "bytes": 67492,
+      "sha256": "2b16667c0b1324b097a0130c4d42b0ae09d7ec99c3ffbd8ec7f0b0a6b0e34d2e",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/components/ValuationResultCard.tsx",
+      "bytes": 26182,
+      "sha256": "f46d0869bda910d0cbe4479393c13c0669628b529a87face21a13db3ebdabb8e",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/index.css",
+      "bytes": 1270,
+      "sha256": "cf67c8aa2bfa296732767c2a845b97ed7569ca9d0943d2d6dd6ddc2fe287154a",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/main.tsx",
+      "bytes": 685,
+      "sha256": "780c64ccd802992a97bc9de8d307aeb41b0046ed100bbaaaf1b5c0c3eb2fda0b",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/types.ts",
+      "bytes": 18852,
+      "sha256": "5c2f0b1ab5e4de84f0a6b2b3ea7e2cbe25979ab233e996c4acd58ac9175b86ce",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/utils/apiClient.ts",
+      "bytes": 7286,
+      "sha256": "6643f1209a27032b046d87a6a77708d297724f78513ec406f15c7b8bbae28559",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/utils/browserSpeech.ts",
+      "bytes": 5008,
+      "sha256": "85a317fd825cf1081e15ff2896695092288a7bc1de162a8a3f1adaeac19bdbc7",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/utils/exportNasihPdf.ts",
+      "bytes": 10165,
+      "sha256": "431e7fc79c28bd1d6a7dc47fc606f4ba82ff5b38c5b92c7207539d4f85d69efd",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "src/utils/opportunityMatcher.ts",
+      "bytes": 45145,
+      "sha256": "12597086d97259071f09ab653c73ea99e96b76cfe4855c5b426a3ccc27661b16",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "tests/nasih-v2-upgrade/results.json",
+      "bytes": 21227,
+      "sha256": "0681aadfc7045956c6309f027e45206f50c9d9e438671d4a64d3ca18900deab4",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "tests/nasih-v2-upgrade/run-nasih-v2-tests.mjs",
+      "bytes": 20942,
+      "sha256": "bfe1559e31def600ad469452264184ed523b0384c03a33e6e6459b58157991ab",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 561,
+      "sha256": "cbc914147cc208c35cb5f6d405f0f0bc3c1c76ae76bf45bbc4f588b924492d2a",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    },
+    {
+      "path": "vite.config.ts",
+      "bytes": 1476,
+      "sha256": "5c317b39e41ca016ab32286f970e72d6a20a8df2f7db81ac61e661a7d3e4760d",
+      "archive_date": [
+        2026,
+        11,
+        27,
+        14,
+        41,
+        30
+      ]
+    }
+  ]
+}

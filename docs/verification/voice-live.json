@@ -1,0 +1,63 @@
+{
+  "baseline": {
+    "executedAt": "2026-11-30T16:30:42.440Z",
+    "environment": "cloud-diagnostic-not-user-windows",
+    "fixture": "2.75-second synthetic English speech",
+    "expected": "I need a bicycle repair service near my home",
+    "connected": true,
+    "transcribeModels": [
+      "gemini-2.5-pro",
+      "gemini-3.8-flash",
+      "gemini-4-argon"
+    ],
+    "error": {
+      "name": "TimeoutError",
+      "status": 504,
+      "code": "DEADLINE_EXCEEDED",
+      "message": "Transcription timeout after 9500ms (gemini-3.8-flash)"
+    },
+    "elapsedMs": 19988
+  },
+  "tuned_wav": {
+    "executedAt": "2026-11-30T16:32:07.459Z",
+    "environment": "cloud-diagnostic-not-user-windows",
+    "fixture": "2.75-second synthetic English speech",
+    "provider": "khabeer",
+    "model": "gemini-2.5-pro",
+    "attemptBudgetMs": 25000,
+    "maxOutputTokens": 512,
+    "thinkingBudget": 128,
+    "transcript": "I need a bicycle repair service near my home.",
+    "contentVerified": true,
+    "elapsedMs": 8562
+  },
+  "raw_webm": {
+    "executedAt": "2026-11-30T16:35:00Z",
+    "environment": "cloud-diagnostic-not-user-windows",
+    "fixture": "2.75-second synthetic English speech in WebM/Opus",
+    "physicalMicrophoneVerified": false,
+    "httpStatus": 504,
+    "result": {
+      "error": "استغرق تحويل الرسالة الصوتية وقتاً أطول من المعتاد. يرجى المحاولة مجدداً / Voice transcription timed out. Please try again.",
+      "traceId": "tr_22b4b73868da"
+    },
+    "elapsedMs": 36033,
+    "contentVerified": false
+  },
+  "browser_normalized_wav": {
+    "executedAt": "2026-11-30T16:40:06Z",
+    "environment": "cloud-diagnostic-not-user-windows",
+    "fixture": "Synthetic English speech normalized by browser to PCM WAV",
+    "physicalMicrophoneVerified": false,
+    "httpStatus": 200,
+    "result": {
+      "transcript": "I need a bicycle repair service near my home.",
+      "detectedLang": "en",
+      "providerUsed": "khabeer",
+      "modelUsed": "gemini-2.5-pro",
+      "transcribeMs": 9957
+    },
+    "elapsedMs": 9980,
+    "contentVerified": true
+  }
+}

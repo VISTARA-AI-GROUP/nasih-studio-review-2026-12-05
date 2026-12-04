@@ -1,0 +1,12 @@
+{
+  "name": "Remix حاجاتي ومحتاجاتي — Hagati \u0026 Mehtagati v2",
+  "description": "منصة مصرية تفاعلية لاكتشاف الفرص وتبادل القيمة عبر الدوائر الذكية ووحدة نبو ولوجستيات وبوتي، بصحبة المرشد الذكي ناصح.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

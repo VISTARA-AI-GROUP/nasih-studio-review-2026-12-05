@@ -1,0 +1,945 @@
+{
+  "uploaded_name": "حاجاتي-ومحتاجاتي-—-hagati-&-mehtagati (4).zip",
+  "archive_sha256": "5ae12773bd74aff13cfa6d1fcdffb4f482da0759441091f098746ef5a1129b25",
+  "origin": "AI Studio",
+  "files": [
+    {
+      "path": "metadata.json",
+      "bytes": 483,
+      "sha256": "f3db4db99a61d6eff7a37b7ff3aab2e0f48e6cc39de8c51078798ca78e51910f",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "README.md",
+      "bytes": 5617,
+      "sha256": "5816ff526720bfaccef081f054649743549daad96b71cd998e644c591a342606",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "bun.lock",
+      "bytes": 95220,
+      "sha256": "4a50b07d0d4f30607b6138c12b03ff91b7d4e105fc69874a684dfe287f455e9c",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "index.html",
+      "bytes": 1610,
+      "sha256": "5e3d8acd62e04a40f01f3e49db2d0e1daf46ba04a2f071a229d7a53e890c0cff",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 99220,
+      "sha256": "3a22a99434cfd4cf1e3ec582502e699cd76a06df2691f02fa976365205223ae5",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "package.json",
+      "bytes": 1193,
+      "sha256": "6ad3618c11bc2d941dc67591b3bbb398eb421a41f1bd3388572a288edb7dacf8",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "public/assets/aistudio/NASIH_Needs_And_Services_Policy_AR_2b4ba55a.txt",
+      "bytes": 7260,
+      "sha256": "2b4ba55a83ec11749f427f1a3d1287d6c68ad8180b5f9e48126a05871714f5b9",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "public/assets/aistudio/hagati-royal-gold-v4_4f880003.png",
+      "bytes": 1028742,
+      "sha256": "4f880003c42ced12ba481c082a7389f02e180d321f44776116c56ad7858a72eb",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "public/assets/aistudio/nasih-logo_a233c6f5.png",
+      "bytes": 133116,
+      "sha256": "a233c6f540e377748da07fb099779ca38871b77ba6ab98ec7f6bbcd5e12dc5b7",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/security.ts",
+      "bytes": 4761,
+      "sha256": "40f04a07badd5d235a6bc73e7f6b2625bc1a89940f2f96b949ad5a2c1c418aa2",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/valuationConnectors.ts",
+      "bytes": 49548,
+      "sha256": "2d9d58056cf7819f68b82f2bea7e5f58840d6842140af5deaf90900836293d8d",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/valuationService.ts",
+      "bytes": 65134,
+      "sha256": "a49421fd3952588544860b8dce82c84ea11a99fb203feb90ed570f98f1f28fa8",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/BottomNavBar.tsx",
+      "bytes": 2929,
+      "sha256": "a0cadfef7980770288708df62b3c5dd5fc19275188a9bc57d3cf768b2db056df",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/DiscoverValueView.tsx",
+      "bytes": 52377,
+      "sha256": "3c89cafb16e8454087308d1ad369449c1d94350471d91d19a8e8a1b9506017fb",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/EngineRunPanel.tsx",
+      "bytes": 28577,
+      "sha256": "8df823a5218bb416ecd015325a4316fd6205ab3a9b4b50ee4a1fd273b11604e1",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/HandoverQRScanner.tsx",
+      "bytes": 24126,
+      "sha256": "952df7dbd0d5ef74d1a141702d7ecea79b52e168bb47de327d5685a1d52ccb02",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/LiveCameraCaptureModal.tsx",
+      "bytes": 14335,
+      "sha256": "e04a96306c313cff5a7579eedbc5a21df040fc02f35770d9cfba8362a33692c5",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/ValuationResultCard.tsx",
+      "bytes": 26182,
+      "sha256": "f46d0869bda910d0cbe4479393c13c0669628b529a87face21a13db3ebdabb8e",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/index.css",
+      "bytes": 1270,
+      "sha256": "cf67c8aa2bfa296732767c2a845b97ed7569ca9d0943d2d6dd6ddc2fe287154a",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/main.tsx",
+      "bytes": 685,
+      "sha256": "780c64ccd802992a97bc9de8d307aeb41b0046ed100bbaaaf1b5c0c3eb2fda0b",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/utils/apiClient.ts",
+      "bytes": 7286,
+      "sha256": "6643f1209a27032b046d87a6a77708d297724f78513ec406f15c7b8bbae28559",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/utils/browserSpeech.ts",
+      "bytes": 5008,
+      "sha256": "85a317fd825cf1081e15ff2896695092288a7bc1de162a8a3f1adaeac19bdbc7",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/utils/exportNasihPdf.ts",
+      "bytes": 10165,
+      "sha256": "431e7fc79c28bd1d6a7dc47fc606f4ba82ff5b38c5b92c7207539d4f85d69efd",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/nasih-v2-upgrade/results.json",
+      "bytes": 21227,
+      "sha256": "0681aadfc7045956c6309f027e45206f50c9d9e438671d4a64d3ca18900deab4",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/nasih-v2-upgrade/run-nasih-v2-tests.mjs",
+      "bytes": 20942,
+      "sha256": "bfe1559e31def600ad469452264184ed523b0384c03a33e6e6459b58157991ab",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": ".env.example",
+      "bytes": 1179,
+      "sha256": "9466bb280b16d71d07091885346d6b053373b00a43fc331b2fbc34511e6b1c28",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/systemOperator.ts",
+      "bytes": 4194,
+      "sha256": "2cc11a4ddb8a3c95db581a70ed088a857e029e6b6cd2290452dd8cf0770f6264",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/webResearch.ts",
+      "bytes": 19600,
+      "sha256": "9e32fbbf16a81f4f94361b25e26a9f9cdd1ad0c5394077fb2988fb3b8c1be71d",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 662,
+      "sha256": "da78ad00d36a5e34d0808df1842814ce6ecb7b0d846bdf21a5bb4ce1ea9f857f",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/intentRouter.ts",
+      "bytes": 30672,
+      "sha256": "2e08b20c538e97557aac00626bd5d2ac93ccfde7d0de6f867dd999bdc46e8ce5",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/database.ts",
+      "bytes": 83164,
+      "sha256": "4754079983a67721c35ff9b8e218003b1a06b0ef91ab2161fcb151b2f1b67187",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server.ts",
+      "bytes": 109668,
+      "sha256": "5a9487478c2dcdd311406368637a5c6ef6c576d1895316d47abd65d31ea11140",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/opportunityEngine.ts",
+      "bytes": 97955,
+      "sha256": "d6536819375cd60444cbcd483a7b6a3f8faef560e07634de27910b889b981f80",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/localPlacesSearch.ts",
+      "bytes": 24456,
+      "sha256": "bbd0996e78a299a5c76b6b6eed3c9a072c272b802ce290c34041c93eadca02dc",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/App.tsx",
+      "bytes": 129596,
+      "sha256": "5470f8ac44c7da90956caf8c6b83a25c53a99f92d146602f31954adc4111bf22",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "shared/accessControl.ts",
+      "bytes": 16762,
+      "sha256": "063286a03a3fada1e56cdb6fde9c0e5322902a7110ae9bd48174b9a10641679d",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/DemoControlPanel.tsx",
+      "bytes": 10536,
+      "sha256": "2f5c6b9611aa695d082ad4fb7a52973b6fe40315f3b4615e695dd16077f81f1c",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/nasih.ts",
+      "bytes": 122637,
+      "sha256": "586d8cc419f05c2dd62af20c7f330212678d7d4955d2e8252ed7df472a0b8008",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/AuthConsentModal.tsx",
+      "bytes": 30570,
+      "sha256": "67679e17ce71307e3523db67aa9249df80bc4a1a148740848b6e792e3a68fd5e",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/CirclesView.tsx",
+      "bytes": 38815,
+      "sha256": "61c906a045a3a01bca3df6879427c358bf477b70997f5213af9088093a03008e",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/HomeStartView.tsx",
+      "bytes": 21848,
+      "sha256": "40031710be783ec545c571daf8893d07ab0685fad963bd32a086621de783e1c9",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/NasihFloatingWidget.tsx",
+      "bytes": 126699,
+      "sha256": "7b6c9bc42585efc71643ded6197fcc35fe6dc53db9e9a8bed1b648e88f5ef159",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/NebuTransferDrawer.tsx",
+      "bytes": 17537,
+      "sha256": "07b249347df30dd4225eb295bbe4efa37aca6915c1d3d29fe1bca233d854ab88",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/NebuWalletView.tsx",
+      "bytes": 20206,
+      "sha256": "e3b6b26aa063e6c9f1a4cd2fdcadfbd6e4f48f6b02683dd41c40ce69b39c606b",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/DoorWorkspaceView.tsx",
+      "bytes": 136837,
+      "sha256": "fde7403e2d1591f4e25146f5a44e1224a6cb6541e88e0a776c7c144025a2742d",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/types.ts",
+      "bytes": 21737,
+      "sha256": "b9f30d9feab56ad5b0fbffc446bf46f1671f9c853b3f6b217790827617aba8bf",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/WelcomeScreen.tsx",
+      "bytes": 7070,
+      "sha256": "a84715cc776976aaae36528b57f108dd6f7f5d7ac923b1688a00fe4db5170711",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/utils/opportunityMatcher.ts",
+      "bytes": 59027,
+      "sha256": "6244e0b062af00cb7cffc0d828c812f7186542fe4c2f01b8a2bd0b9ecbbcfb22",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/nasih-hotfix01-results.json",
+      "bytes": 5126,
+      "sha256": "8134c6e5e2e0980bbe82e6e34c885b2305ef60afbcf838c5327ff236dd580c05",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/championship_benchmark.mjs",
+      "bytes": 3175,
+      "sha256": "918f3a5887120e2bf77738ca8ef67965fa00024a01c6eb34611e7d78e1eb1e34",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/security-correction-01a/run-security-tests.mjs",
+      "bytes": 8756,
+      "sha256": "5a779a2610bf128deda2edbf358e4955df4653d872c05b73e584a43aa4d2c0f4",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/PathsAndLogisticsView.tsx",
+      "bytes": 55609,
+      "sha256": "579a2d1d7f1a509d932d09dad92097519451db585bba0f852a89fa22e0b8d5af",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/OpportunityMap.tsx",
+      "bytes": 63217,
+      "sha256": "18695390069a943ac21bb78f03306ac56bbcbb5807989962f4a86a572b023f4c",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/security-correction-01a/results.json",
+      "bytes": 2294,
+      "sha256": "a382e2027bbcc6e9bdf33b9ca5729195b2181ea3253a0f849a8e7a25a14cb096",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/correction-01/run-correction-01-tests.mjs",
+      "bytes": 20274,
+      "sha256": "cf798a7e1f7660553fd9243d8d134b5a6225e112949cefc8f8b50b19ded554e6",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/trace-query.mjs",
+      "bytes": 2079,
+      "sha256": "462d0cc03c53d92b889b71bef66281c7bd781f3036174ddc376bdfae923126cb",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "src/components/PostListingModal.tsx",
+      "bytes": 67665,
+      "sha256": "28e618662258a16212818092609d0957e40a2d02247ba2d34bff87e4a8c806d2",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tsconfig.json",
+      "bytes": 587,
+      "sha256": "d4669d8da5dd75515cf8c438826dc90deeb730efbc9ba93dc3c4507b78bf4da8",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/correction-01/results.json",
+      "bytes": 4869,
+      "sha256": "a121d2873ca7d068b19eff6f64b126cae21f10f30a866b6c66f9a772d34105f2",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/nasihRateLimit.ts",
+      "bytes": 9313,
+      "sha256": "527c04dec888e362b22cf369808ef907ce375da49f235273ef89a54d010da322",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/nasih-phase01-security/run-phase01-mock-tests.ts",
+      "bytes": 31115,
+      "sha256": "aac3cdbb603954652d9af4420bce5142fe23d9c7a2e9211b7bae79bb498dffe0",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/nasih-phase01-security/results.json",
+      "bytes": 4931,
+      "sha256": "b73780d72a45954dcc6cf7351d1eeb28f74b911a92dc5906c9c455c7d9449556",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/nasihStreamFilter.ts",
+      "bytes": 5692,
+      "sha256": "753cf072a7d7aeb740680f26f3f2af7bc66e6a75eaf0d6ef4647b6113715b6e0",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "server/nasihRequestDedup.ts",
+      "bytes": 5332,
+      "sha256": "7c37253d1cfa58dc791ccd0da4c47b75c23cffef3e2a29e1af3adce6c076e770",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/nasih-phase02-performance/run-phase02-mock-tests.ts",
+      "bytes": 35019,
+      "sha256": "b64b162bbac3b1eeb4384489bdb9e7ecb7e283332fc142b08edfa5eb85ddc736",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/nasih-phase02-performance/results.json",
+      "bytes": 5312,
+      "sha256": "393750d9d3c4ef5895eaef2bfd0a34a99e3e5b0ee132a63328e9ea04cb152bc6",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "tests/nasih-phase03-intelligence/run-phase03-mock-tests.ts",
+      "bytes": 39256,
+      "sha256": "1b34e34ce4b9c4906dcca3dcd74d4a9f401002844dde4057b73822628ac0005c",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    },
+    {
+      "path": "vite.config.ts",
+      "bytes": 1589,
+      "sha256": "61bee64716931620105523f0518bf6d449a81e49c306b345788a583e6ee7b9a3",
+      "archive_date": [
+        2026,
+        11,
+        29,
+        19,
+        49,
+        2
+      ]
+    }
+  ],
+  "comparison_to_partial": [
+    {
+      "path": "bun.lock",
+      "status": "identical"
+    },
+    {
+      "path": "index.html",
+      "status": "identical"
+    },
+    {
+      "path": "package-lock.json",
+      "status": "identical"
+    },
+    {
+      "path": "server/security.ts",
+      "status": "identical"
+    },
+    {
+      "path": "src/index.css",
+      "status": "identical"
+    },
+    {
+      "path": "src/main.tsx",
+      "status": "identical"
+    },
+    {
+      "path": ".env.example",
+      "status": "changed"
+    },
+    {
+      "path": ".gitignore",
+      "status": "changed"
+    },
+    {
+      "path": "server/database.ts",
+      "status": "changed"
+    },
+    {
+      "path": "server/opportunityEngine.ts",
+      "status": "changed"
+    },
+    {
+      "path": "src/App.tsx",
+      "status": "changed"
+    },
+    {
+      "path": "server/nasih.ts",
+      "status": "changed"
+    },
+    {
+      "path": "src/types.ts",
+      "status": "changed"
+    }
+  ]
+}

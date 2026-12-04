@@ -1,0 +1,14 @@
+{
+  "executedAt": "2026-11-30T11:40:28.356Z",
+  "durationMs": 30017,
+  "valuationStatus": "source_unavailable",
+  "freshness": "unavailable",
+  "connector": "Google Search Grounding (Live Web Market Evidence)",
+  "simulated": false,
+  "range": null,
+  "evidenceCount": 0,
+  "sourceUrls": [],
+  "lastSuccessAt": null,
+  "error": "External market verification timed out. Please retry or set your own valuation.",
+  "usingFinalConnectorCode": true
+}
