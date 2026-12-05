@@ -4,9 +4,11 @@
   "reviewBranch": "main",
   "canonicalRepository": "VISTARA-AI-GROUP/hagati-mehtagati-v2",
   "canonicalBranch": "repair/nasih-judge-v2-2026-12-04",
-  "canonicalCommit": "b698408c66d78b0ef278925eb93e4d70dcd8dc58",
+  "canonicalCommit": "f16955fa055d39e146342baa4b7558365480412c",
   "studioSnapshotCommit": "2eda23b6e13f7c694764a45dc875e364e2961fc2",
   "snapshotBranch": "snapshot/studio-before-repairs-2026-12-05",
   "purpose": "Private owner review in Google AI Studio; no production merge or public publication.",
-  "previousReviewCommit": "06377aee24bb695a7dc3b2d5a9ce347e46358fbe"
+  "previousReviewCommit": "b250b5e98e3e156457b2d59b6263a645ff1c3d36",
+  "latestRepair": "Grounded Nebu guidance, faster plain platform explanations, actual running-build fingerprints.",
+  "studioRuntimeSourceCompared": false
 }

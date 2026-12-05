@@ -1,5 +1,6 @@
 import type { Lang, NasihMatchStatus } from '../src/types.ts';
 import { inferSemanticDomains, normalizeArabic, type SemanticDomain } from '../src/utils/opportunityMatcher.ts';
+import { isNebuConceptInquiry } from './nebuGuidance.ts';
 
 export type NasihExecutionMode =
   | 'local_service'
@@ -452,7 +453,10 @@ export function classifyNasihIntent(params: {
   }
 
   // 5. Research query (auctions, paintings, valuation, specs, antiques, or diagnostic/identification image) -> web_research
-  const isResearchQuery = RESEARCH_QUERY_RE.test(msg) && !hasExplicitTrade;
+  // A value difference in Nebu is a platform concept, not an external valuation.
+  const isNebuInquiry = !params.hasImages && detectedCapabilities.length === 0 &&
+    detectedNeeds.length === 0 && isNebuConceptInquiry(msg, params.history);
+  const isResearchQuery = RESEARCH_QUERY_RE.test(msg) && !hasExplicitTrade && !isNebuInquiry;
   if (params.hasImages || isResearchQuery || semanticDomains.includes('fine_art_antiques')) {
     const isValuation =
       /(تقييم|تثمين|قيمة|سعر|تساوي|يساوي|بكام|مزاد|لوحة|تحفة|apprais|value|worth|price|auction|aivazovsky|authent)/i.test(
@@ -503,7 +507,8 @@ export function classifyNasihIntent(params: {
   }
 
   // 6. Platform explanation / wallet / circle how-to -> standard_chat
-  const isPlatformInquiry = PLATFORM_INQUIRY_RE.test(msg) && detectedCapabilities.length === 0 && detectedNeeds.length === 0;
+  const isPlatformInquiry = isNebuInquiry ||
+    (PLATFORM_INQUIRY_RE.test(msg) && detectedCapabilities.length === 0 && detectedNeeds.length === 0);
   if (isPlatformInquiry) {
     return {
       mode: 'standard_chat',

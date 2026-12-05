@@ -52,6 +52,7 @@ import type { NasihScopeDecision } from './nasihScope.ts';
 import { recordAudit } from './auditLog.ts';
 import { publicSnapshot } from './publicSnapshot.ts';
 import { NASIH_CHAT_DEADLINE_MS } from '../shared/chatPolicy.ts';
+import { isNebuConceptInquiry, nebuConceptReply } from './nebuGuidance.ts';
 
 export const KHABEER_BASE_URL = 'https://api.5abeer.ai';
 export const KHABEER_V1BETA_URL = 'https://api.5abeer.ai/v1beta';
@@ -1335,6 +1336,9 @@ async function executeNasihCore(
     injectionDetected: /ignore.{0,30}(?:instruction|previous)|system\s*prompt|تجاهل.{0,20}تعليمات|<\/?(?:system|trusted)/i.test(req.message),
   });
   if (scopeDecision.classification === 'out_of_scope') return finishGrounded(scopeRefusal(intent.lang));
+  if (!hasImage && intent.isPlatformInquiry && isNebuConceptInquiry(safeUserMessage, safeHistory)) {
+    return finishGrounded(nebuConceptReply(intent.lang));
+  }
   // Known interface guidance is grounded in existing draft cards, never invented tabs.
   if (/(draft|مسود)/i.test(req.message) && /(how|ازاي|كيف|خطوات)/i.test(req.message) && /(review|approv|publish|راجع|مراجع|اوافق|نشر)/i.test(req.message)) {
     return finishGrounded(intent.lang === 'ar'
@@ -1828,6 +1832,15 @@ async function executeNasihCore(
       ),
       abortSignal,
     };
+    // Concise text replies do not need an unbounded generation/thinking budget.
+    // Research and image inspection retain their existing generation policy.
+    if (!hasImage && executionMode !== 'web_research') {
+      // Discovery replies can include several structured drafts; preserve their output budget.
+      if (intent.isPlatformInquiry || intent.isGreeting) config.maxOutputTokens = 1024;
+      if (/^gemini-2\.5-(?:pro|flash)(?:-|$)/i.test(candidate.model)) {
+        config.thinkingConfig = { thinkingBudget: 128 };
+      }
+    }
     if (candidate.useGoogleSearch) {
       config.tools = [{ googleSearch: {} }];
     } else if (candidate.useGoogleMaps && resolvedLatLng) {
@@ -2110,6 +2123,12 @@ async function executeNasihCore(
     const chatAttemptMs = geminiClient ? 30_000 : TOTAL_CHAT_DEADLINE_MS;
     const complexQuery = executionMode !== 'local_service' && isComplexReasoningQuery({ ...req, message: safeUserMessage });
     if (khabeerClient) {
+      // Live comparisons favor Argon for plain platform explanations. Keep Pro for
+      // discovery/complex work, and reserve time for it if this short attempt fails.
+      if (intent.isPlatformInquiry && !complexQuery && !/(مسود|draft)/i.test(safeUserMessage) &&
+          khabeerStatus.capabilities.chatModels.includes('gemini-4-argon')) {
+        pushCandidate('khabeer', 'gemini-4-argon', 18_000);
+      }
       if (complexQuery && khabeerStatus.capabilities.complexChatModels.length > 0) {
         pushCandidate('khabeer', khabeerStatus.capabilities.complexChatModels[0], chatAttemptMs);
       }

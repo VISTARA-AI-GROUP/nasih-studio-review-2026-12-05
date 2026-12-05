@@ -1,0 +1,267 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Africa/Cairo",
+  "baseCommit": "b698408c66d78b0ef278925eb93e4d70dcd8dc58",
+  "publicBefore": [
+    {
+      "path": "/api/health",
+      "http_status": 200,
+      "elapsed_ms": 1425,
+      "content_type": "application/json; charset=utf-8",
+      "final_origin_path": "https://nasih-studio-review-2026-12-05.ai.studio/api/health",
+      "response": {
+        "status": "ok",
+        "service": "hagati-mehtagati",
+        "mode": "production-prototype",
+        "storage": "persistent-json-file",
+        "ttsConfigured": true,
+        "mapsConfigured": false,
+        "modelConfigured": true,
+        "placesConfigured": false,
+        "demoEnabled": false,
+        "uptimeSec": 1517,
+        "timestamp": "2026-12-05T14:27:09.896Z"
+      }
+    },
+    {
+      "path": "/api/ready",
+      "http_status": 200,
+      "elapsed_ms": 936,
+      "content_type": "application/json; charset=utf-8",
+      "final_origin_path": "https://nasih-studio-review-2026-12-05.ai.studio/api/ready",
+      "response": {
+        "status": "ready",
+        "release": "NASIH-JUDGE-V2-2026-12-04",
+        "checks": {
+          "persistentStore": true,
+          "clientBundle": true,
+          "aiProviderConfigured": true
+        },
+        "timestamp": "2026-12-05T14:27:10.824Z"
+      }
+    },
+    {
+      "path": "/api/nasih/chat",
+      "http_status": 504,
+      "elapsed_ms": 20805,
+      "content_type": "application/json; charset=utf-8",
+      "final_origin_path": "https://nasih-studio-review-2026-12-05.ai.studio/api/nasih/chat",
+      "response": {
+        "error": "استغرق رد الخدمة الذكية وقتاً أطول من المعتاد. يرجى الضغط على «إعادة المحاولة».",
+        "traceId": "tr_c1fa35cc296d"
+      }
+    },
+    {
+      "path": "/api/nasih/chat/stream",
+      "http_status": 200,
+      "elapsed_ms": 21041,
+      "content_type": "text/event-stream; charset=utf-8",
+      "final_origin_path": "https://nasih-studio-review-2026-12-05.ai.studio/api/nasih/chat/stream",
+      "final_events": [
+        {
+          "event": "error",
+          "data": {
+            "error": "استغرق رد الخدمة الذكية وقتاً أطول من المعتاد. يرجى الضغط على «إعادة المحاولة».",
+            "traceId": "tr_b4e4ad8abe02",
+            "status": 504,
+            "code": "DEADLINE_EXCEEDED"
+          }
+        }
+      ]
+    }
+  ],
+  "localHttp": {
+    "providerCalls": 0,
+    "rows": [
+      {
+        "endpoint": "/api/nasih/chat",
+        "attempt": 1,
+        "status": 200,
+        "elapsedMs": 51
+      },
+      {
+        "endpoint": "/api/nasih/chat",
+        "attempt": 2,
+        "status": 200,
+        "elapsedMs": 18
+      },
+      {
+        "endpoint": "/api/nasih/chat",
+        "attempt": 3,
+        "status": 200,
+        "elapsedMs": 10
+      },
+      {
+        "endpoint": "/api/nasih/chat",
+        "attempt": 4,
+        "status": 200,
+        "elapsedMs": 6
+      },
+      {
+        "endpoint": "/api/nasih/chat/stream",
+        "attempt": 1,
+        "status": 200,
+        "elapsedMs": 8
+      },
+      {
+        "endpoint": "/api/nasih/chat/stream",
+        "attempt": 2,
+        "status": 200,
+        "elapsedMs": 5
+      },
+      {
+        "endpoint": "/api/nasih/chat/stream",
+        "attempt": 3,
+        "status": 200,
+        "elapsedMs": 8
+      },
+      {
+        "endpoint": "/api/nasih/chat/stream",
+        "attempt": 4,
+        "status": 200,
+        "elapsedMs": 5
+      }
+    ],
+    "ready": {
+      "status": "ready",
+      "release": "NASIH-8d51b19b9f39-fb07cdfcf0d3",
+      "build": {
+        "id": "NASIH-8d51b19b9f39-fb07cdfcf0d3",
+        "sourceSha256": "8d51b19b9f39cc6b043fe13cdbca9c943d3cba37991cc21d313fbc00129a2f5e",
+        "clientSha256": "fb07cdfcf0d33b4b6837ab24930c779c886d488d366dbd286ee4ca4e84fa47ac",
+        "gitCommit": "b698408c66d78b0ef278925eb93e4d70dcd8dc58",
+        "gitDirty": true,
+        "mode": "production"
+      },
+      "checks": {
+        "persistentStore": true,
+        "clientBundle": true,
+        "aiProviderConfigured": false
+      },
+      "timestamp": "2026-12-05T14:57:32.669Z"
+    }
+  },
+  "localBrowser": [
+    {
+      "lang": "ar",
+      "elapsedMs": 264,
+      "responses": [
+        {
+          "status": 200,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      ],
+      "noRedError": true,
+      "providerConfigured": false
+    },
+    {
+      "lang": "en",
+      "elapsedMs": 128,
+      "responses": [
+        {
+          "status": 200,
+          "contentType": "text/event-stream; charset=utf-8"
+        }
+      ],
+      "noRedError": true,
+      "providerConfigured": false
+    }
+  ],
+  "localChecks": {
+    "typescript": 0,
+    "viteBuild": 0,
+    "nebuGuidanceCases": 12,
+    "buildIdentityCases": 1,
+    "judgeCoreCases": 43,
+    "azureHttpCases": 11,
+    "transcriptionCases": 5,
+    "originalChecks": 66
+  },
+  "liveProBefore": {
+    "provenance": "One live isolated Cloud request using the existing Khabeer binding; not a public deployment or latency guarantee.",
+    "timestamp": "2026-12-05T14:49:24.703Z",
+    "ok": true,
+    "elapsedMs": 32700,
+    "provider": "khabeer",
+    "model": "gemini-2.5-pro",
+    "executionMode": "standard_chat",
+    "timings": {
+      "intentRoutingMs": 14,
+      "internalMatchingMs": 3,
+      "locationResolutionMs": 0,
+      "externalSearchMs": 0,
+      "responseGenerationMs": 31679,
+      "firstVisibleMs": 32696,
+      "totalMs": 32696,
+      "apiCallsCount": 1,
+      "apiCallsBreakdown": {
+        "model": 1,
+        "vision": 0,
+        "webResearch": 0,
+        "places": 0
+      }
+    },
+    "replyCharacters": 366
+  },
+  "liveArgonConstrained": [
+    {
+      "model": "gemini-4-argon",
+      "advertised": true,
+      "modelCalls": 1,
+      "ok": true,
+      "provider": "khabeer",
+      "modelUsed": "gemini-4-argon",
+      "elapsedMs": 11308,
+      "replyCharacters": 328,
+      "provenance": "Bounded live Cloud comparison with real provider output and catalog constrained to the named advertised model; 18-second client abort; not production routing."
+    },
+    {
+      "model": "gemini-4-argon",
+      "advertised": true,
+      "modelCalls": 1,
+      "ok": true,
+      "provider": "khabeer",
+      "modelUsed": "gemini-4-argon",
+      "elapsedMs": 6932,
+      "replyCharacters": 373,
+      "draftCount": 0,
+      "provenance": "Bounded live Cloud comparison with real provider output and catalog constrained to the named advertised model; 18-second client abort; not production routing.",
+      "sample": "repeat"
+    }
+  ],
+  "liveFinalRouting": {
+    "provenance": "One live isolated Cloud request using the existing Khabeer binding; not a public deployment or latency guarantee.",
+    "timestamp": "2026-12-05T14:56:07.144Z",
+    "ok": true,
+    "elapsedMs": 8976,
+    "provider": "khabeer",
+    "model": "gemini-4-argon",
+    "executionMode": "standard_chat",
+    "timings": {
+      "intentRoutingMs": 15,
+      "internalMatchingMs": 3,
+      "locationResolutionMs": 0,
+      "externalSearchMs": 0,
+      "responseGenerationMs": 8229,
+      "firstVisibleMs": 8970,
+      "totalMs": 8970,
+      "apiCallsCount": 1,
+      "apiCallsBreakdown": {
+        "model": 1,
+        "vision": 0,
+        "webResearch": 0,
+        "places": 0
+      }
+    },
+    "replyCharacters": 361
+  },
+  "limits": [
+    "Small live samples, not a latency guarantee; draft comparison exceeded 18s, draft primary unchanged.",
+    "No Studio source export comparison; preserve reported Studio-only transcription changes using targeted hunks.",
+    "No physical microphone audition or public update in this change."
+  ],
+  "productionMerged": false,
+  "publicDeployed": false,
+  "secretsTransferred": false,
+  "rawEvidence": "/workspace/deliverables/nasih-nebu-latency-2026-12-05"
+}

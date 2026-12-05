@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
+import { getBuildIdentity } from './server/buildIdentity.ts';
 import {
   acceptWabotiInspection,
   addListing,
@@ -203,6 +204,7 @@ async function startServer() {
 
   const isProd = process.env.NODE_ENV === 'production';
   const distDir = path.resolve(__dirname, 'dist');
+  const buildIdentity = getBuildIdentity({ root: __dirname, production: isProd });
   const SESSION_COOKIE_NAME = 'hm_sid';
   const GUEST_SID_COOKIE_NAME = 'hm_gsid';
   const nasihStateDir = path.dirname(getStateFilePath());
@@ -403,9 +405,11 @@ async function startServer() {
       : true;
     const isReady = persistentStoreReady && clientBundleReady;
 
+    res.setHeader('Cache-Control', 'no-store');
     res.status(isReady ? 200 : 503).json({
       status: isReady ? 'ready' : 'not_ready',
-      release: 'NASIH-JUDGE-V2-2026-12-04',
+      release: buildIdentity.id,
+      build: buildIdentity,
       checks: {
         persistentStore: persistentStoreReady,
         clientBundle: clientBundleReady,

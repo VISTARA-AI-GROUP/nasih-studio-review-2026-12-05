@@ -1,3 +1,43 @@
+# Latest repair — Nebu explanation, latency and build identity — 5 December 2026
+
+The owner supplied the actual runtime URL:
+https://nasih-studio-review-2026-12-05.ai.studio/.
+The exact question `إزاي نبو بيشتغل وإيه فرق القيمة؟` independently failed
+JSON/SSE at20.8/21.0seconds. Public health confirms Azure speech and the model
+are configured; maps/places and demo mode are false. This supersedes the older
+missing-URL and Azure-not-configured notes below.
+
+The value keyword incorrectly selected external research before platform guidance.
+The new concept route answers from documented prototype rules with zero model
+calls;8/8 actual isolated JSON/SSE requests passed below1second.12routing/SDK
+checks and1build-identity check passed. Actual mobile Chromium AR/EN passed.
+Plain, non-complex platform explanations try advertised Argon with an18-second
+cap and retain Pro backup. One ordinary live app request improved from32.7s
+(Pro) to9.0s(Argon); this is not a general latency guarantee. Draft/image/research
+primary routing remains unchanged. `/api/ready` now fingerprints running source
+and served assets, including when an imported Studio app lacks `.git`.
+Read docs/NASIH-NEBU-REPAIR-2026-12-05.md and its verification JSON.
+
+Important newer Studio-only state supplied by the owner: transcription now has
+30/48/55-second budgets, explicit user contents, no nested httpOptions, an Argon
+backup before3.8Flash, and transcribe-only408/500 errors because Preview nginx
+replaces502/503/504 JSON with warmup HTML. Reported real local-proxy speech input
+succeeded in26.4s and the following chat in8.0s. Physical microphone use through
+an authenticated external tab remains unverified. These source changes have not
+been exported here; preserve them. Apply this new repair as targeted hunks, never
+replace the whole server.ts/server/nasih.ts or reset Secrets/sync bindings.
+
+Normal private development and draft PR5 remain authorized. No production merge
+or public deployment occurred. Private repository commits/CI do not update the
+Studio editor or its public runtime automatically. Verify live HEAD and CI.
+
+
+Private review delivery of canonical f16955fa055d39e146342baa4b7558365480412c.
+The Studio-only transcription changes described above are not in this GitHub
+checkout. Preserve them by applying only the targeted runtime diff to Studio.
+
+---
+
 # Latest bounded repair — 5 December 2026
 
 The owner requested only four changes:60-second chat deadlines with a preparing

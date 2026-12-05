@@ -153,7 +153,7 @@ async function main() {
       resetNasihFailoverCooldownsForTests();
       const invoked: string[] = [];
       const res = await runNasihChat({
-        message: 'كيف تعمل محفظة نبو؟',
+        message: 'اشرح لي إزاي أستخدم المنصة من البداية؟',
         history: [],
         lang: 'ar',
         callerSession: makeSession(),
@@ -173,7 +173,7 @@ async function main() {
               e.status = 503;
               throw e;
             }
-            return { text: 'تعمل محفظة نبو بالضمان المتبادل بين الأطراف داخل المنصة.' };
+            return { text: 'ابدأ باختيار ما تعرضه أو ما تحتاجه، ثم راجع البدائل المتاحة داخل المنصة.' };
           },
         },
       });
