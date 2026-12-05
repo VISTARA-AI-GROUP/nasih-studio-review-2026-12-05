@@ -340,6 +340,7 @@ export type NasihPlacesSearchStatus =
 export type NasihWebSearchStatus = 'used' | 'not_needed' | 'failed' | 'unavailable';
 
 export interface NasihMessage {
+  scopeDecision?: { classification: 'in_scope' | 'out_of_scope'; reason: string };
   potentialOpportunities?: NasihMatchRecommendation[];
   id: string;
   role: 'user' | 'nasih';

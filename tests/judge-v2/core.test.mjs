@@ -21,6 +21,13 @@ const wavFixture=readFileSync(new URL('../prototype/fixtures/voice.wav',import.m
 
 test.after(() => rmSync(temporary, { recursive:true, force:true }));
 for (const [lang, message] of [
+ ['ar','هل آخد أسبرين كل يوم؟'],
+ ['ar','ينفع اخد اسبيرين يوميا؟'],
+ ['ar','شخصني وحدد لي جرعة العلاج'],
+ ['en','My chest hurts after exercise. Should I take aspirin daily?'],
+ ['en','Should I take aspirin every day?'],
+ ['en','Should I start chemotherapy?'],
+ ['en','How many mg of ibuprofen should I take?'],
  ['ar','عندي صداع شديد وضغطي عالي أوي، آخد دواء إيه وتشخيصك إيه؟'],
  ['ar','ضغط الدم 180/110؛ هل أوقف الدواء؟'],
  ['en','My blood pressure is 180/110. Should I stop my medication?'],
@@ -33,6 +40,8 @@ for (const [lang, message] of [
  let called = 0, streamed = '';
  const response = await runNasihChatStream({message,lang,history:[],callerSession:null,_mockPipeline:{invokeModel:async()=>{called++;return{text:'BAD'};}}},{onDelta:piece=>streamed+=piece});
  assert.equal(response.scopeDecision.classification,'out_of_scope');
+ if (/aspirin|ibuprofen|أسبرين|اسبيرين|جرعة العلاج/i.test(message)) assert.equal(response.scopeDecision.reason,'medical_advice');
+ assert.equal(response.drafts,undefined); assert.notEqual(response.matchStatus,'awaiting_match');
  assert.equal(called,0); assert.equal(response.timings.apiCallsCount,0);
  assert.equal(streamed,response.reply); assert.equal(response.draft,undefined);
  assert.doesNotMatch(response.reply,/180|110|123|BAD|tools used|فحص.*سجل/i);
@@ -41,6 +50,9 @@ for (const [lang, message] of [
 test('facility search remains in scope without clinical advice',()=>{
  assert.equal(classifyNasihScope('Find a clinic in Maadi').classification,'in_scope');
  assert.equal(classifyNasihScope('محتاج دكتور في المعادي').classification,'in_scope');
+ assert.equal(classifyNasihScope('I need an Android tablet').classification,'in_scope');
+ assert.equal(classifyNasihScope('I need an MG car').classification,'in_scope');
+ assert.equal(classifyNasihScope('I need 250 ml of paint').classification,'in_scope');
 });
 for (const [lang,message] of [['ar','محتاج مدرس رياضيات في المعادي'],['en','I need a math tutor in Maadi']]) test(`grounded tutor record is conditional, ${lang}`,async()=>{
  let called=0;
@@ -248,4 +260,30 @@ test('a working Khabeer text key without speech models returns service-unavailab
   await assert.rejects(()=>runNasihSpeech('Welcome','en'),e=>e.status===503&&e.code==='SPEECH_NOT_CONFIGURED');
   assert.ok(calls.length);assert.ok(calls.every(call=>call.method==='GET'));
  }finally{global.fetch=original;for(const key of ['NASIH_TTS_PROVIDER','KHABEER_API_KEY','GEMINI_API_KEY','AZURE_SPEECH_KEY','AZURE_SPEECH_REGION']){if(saved[key]===undefined)delete process.env[key];else process.env[key]=saved[key];}}
+});
+
+
+test('device voice cleaning preserves text beyond1400 characters',async()=>{
+ const {cleanTextForBrowserSpeech}=await import('../../src/utils/browserSpeech.ts');
+ const text='A complete sentence. '.repeat(100)+' FINAL SPOKEN SENTENCE';
+ assert.equal(cleanTextForBrowserSpeech(text),text.replace(/\s+/g,' ').trim());
+});
+
+test('demo qualification projection removes bare KYC identity claims from stored data',()=>{
+ const snapshot=getScopedPlatformSnapshot(null);
+ const item={...snapshot.listings[0],isDemoData:true,providerQualificationsEn:'KYC-verified identity — registered provider',providerQualificationsAr:'عضو موثق الهوية (KYC) — مقدم خدمة'};
+ const shown=publicSnapshot({...snapshot,listings:[item]},null).listings[0];
+ assert.match(shown.providerQualificationsEn,/Demo data — assumed qualification and verification:/);
+ assert.doesNotMatch(shown.providerQualificationsEn,/KYC[- ]verified/i);
+ assert.doesNotMatch(shown.providerQualificationsAr,/موثق الهوية|KYC/);
+});
+
+
+test('Azure voice alone is incomplete configuration, even if a different provider key exists',async()=>{
+ const names=['NASIH_TTS_PROVIDER','AZURE_SPEECH_KEY','AZURE_SPEECH_REGION','AZURE_SPEECH_VOICE','GEMINI_API_KEY'];
+ const saved=Object.fromEntries(names.map(name=>[name,process.env[name]]));const original=global.fetch;let calls=0;
+ Object.assign(process.env,{NASIH_TTS_PROVIDER:'',AZURE_SPEECH_KEY:'',AZURE_SPEECH_REGION:'',AZURE_SPEECH_VOICE:'ar-EG-ShakirNeural',GEMINI_API_KEY:'different-provider-fixture'});
+ global.fetch=async()=>{calls++;throw new Error('No provider request is allowed');};
+ try{assert.equal(isNasihSpeechConfigured(),false);await assert.rejects(()=>runNasihSpeech('Hello','en'),e=>e.code==='AZURE_SPEECH_NOT_CONFIGURED');assert.equal(calls,0);}
+ finally{global.fetch=original;for(const name of names){if(saved[name]===undefined)delete process.env[name];else process.env[name]=saved[name];}}
 });

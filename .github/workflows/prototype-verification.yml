@@ -34,6 +34,8 @@ jobs:
         run: npm run verify
       - name: Judge scope, factual matching, long speech queue and provider contracts
         run: node tests/judge-v2/core.test.mjs
+      - name: Both chat endpoints survive a delayed reply and refuse medical draft requests
+        run: node tests/judge-v2/four-fixes.test.mjs
       - name: Voice transcription generation and bounded failover
         run: node --test tests/prototype/transcription.test.mjs
       - name: Egyptian Azure speech, MP3 contract, and safe failures
@@ -61,6 +63,8 @@ jobs:
         run: python tests/prototype/recovery-browser.py
       - name: Fresh routes, isolated map failure and honest runtime capabilities
         run: python tests/judge-v2/browser.py
+      - name: Delayed reply waiting state and medical card suppression in both languages
+        run: python tests/judge-v2/four-fixes-browser.py
       - name: Keep test evidence
         if: always()
         uses: actions/upload-artifact@v4

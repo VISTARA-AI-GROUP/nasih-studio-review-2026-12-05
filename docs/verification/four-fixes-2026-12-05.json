@@ -1,0 +1,62 @@
+{
+  "baseCommit": "9ccb98383f54d94b0d076f738247c7cd1e325ac1",
+  "scope": [
+    "60-second JSON/SSE chat budget and preparing state",
+    "medical scope and suppressed need/draft cards",
+    "Azure server credentials and complete speech text",
+    "remove bare KYC claim from demo cards/detail data"
+  ],
+  "checks": {
+    "typescript": "passed",
+    "build": "passed",
+    "core": 43,
+    "azureHttp": 11,
+    "originalChecks": 66,
+    "delayedHttp": [
+      {
+        "endpoint": "/api/nasih/chat",
+        "elapsedMs": 23057,
+        "status": 200
+      },
+      {
+        "endpoint": "/api/nasih/chat/stream",
+        "elapsedMs": 23095,
+        "status": 200
+      }
+    ],
+    "browser": [
+      {
+        "lang": "ar",
+        "waitingAfterMs": 22300,
+        "replyDelayMs": 23000,
+        "noRedErrorWhileWaiting": true,
+        "medicalCardsSuppressed": true
+      },
+      {
+        "lang": "en",
+        "waitingAfterMs": 22300,
+        "replyDelayMs": 23000,
+        "noRedErrorWhileWaiting": true,
+        "medicalCardsSuppressed": true
+      }
+    ]
+  },
+  "health": {
+    "environment": "isolated Cloud server from repaired workspace; not the AI Studio deployment",
+    "health": {
+      "status": "ok",
+      "service": "hagati-mehtagati",
+      "mode": "production-prototype",
+      "storage": "persistent-json-file",
+      "ttsConfigured": false,
+      "mapsConfigured": false,
+      "modelConfigured": true,
+      "placesConfigured": false,
+      "demoEnabled": false,
+      "uptimeSec": 0,
+      "timestamp": "2026-12-05T10:22:27.068Z"
+    }
+  },
+  "credentials": "No real Azure, Maps or Places credentials supplied or changed. Azure auth tests use synthetic fixtures; no natural voice claim.",
+  "deployment": "Not yet verified in the owner AI Studio runtime. Import may have rewritten compatibility files; no automatic pull is assumed."
+}

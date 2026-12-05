@@ -143,6 +143,8 @@ test('HTTP JSON and file endpoints preserve MP3 format, reject bad input, and ke
       await delay(100);
     }
     assert.equal(ready, true, 'Test server did not become ready');
+    const azureHealth = await fetch(base + '/api/health').then(r => r.json());
+    assert.equal(azureHealth.ttsConfigured, true, 'key and matching region enable the selected Azure adapter');
     const readiness = await fetch(base + '/api/nasih/provider-status').then(r => r.json());
     assert.equal(readiness.activeRouting.tts.configured, true);
     assert.equal(JSON.stringify(readiness).includes('http-test-key'), false);
@@ -165,4 +167,23 @@ test('HTTP JSON and file endpoints preserve MP3 format, reject bad input, and ke
     child.kill('SIGTERM'); await exited;
     await rm(temporary, { recursive: true, force: true });
   }
+});
+
+
+test('each long-text synthesis reads current server credentials and voice', async () => {
+  const names=['AZURE_SPEECH_KEY','AZURE_SPEECH_REGION','AZURE_SPEECH_VOICE'];
+  const saved=Object.fromEntries(names.map(name=>[name,process.env[name]]));const original=global.fetch;
+  const longText='كلام عربي كامل. '.repeat(130)+'نهاية النص الطويل';
+  try {
+    for (const [region,key,voice] of [['westeurope','first-fixture-key','ar-EG-ShakirNeural'],['eastus','second-fixture-key','ar-EG-SalmaNeural']]) {
+      Object.assign(process.env,{AZURE_SPEECH_KEY:key,AZURE_SPEECH_REGION:region,AZURE_SPEECH_VOICE:voice});
+      global.fetch=async(url,options)=>{
+        assert.equal(url,`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`);
+        assert.equal(options.headers['Ocp-Apim-Subscription-Key'],key);
+        assert.ok(options.body.includes(`<voice name="${voice}">`));assert.ok(options.body.includes('نهاية النص الطويل'));
+        return audioResponse();
+      };
+      assert.deepEqual(await textToEgyptianMp3(longText),mp3);
+    }
+  } finally {global.fetch=original;for(const name of names){if(saved[name]===undefined)delete process.env[name];else process.env[name]=saved[name];}}
 });

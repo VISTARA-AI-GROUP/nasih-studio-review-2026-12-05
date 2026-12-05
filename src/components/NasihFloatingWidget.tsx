@@ -1,3 +1,4 @@
+import { NASIH_CHAT_CLIENT_TIMEOUT_MS } from '../../shared/chatPolicy.ts';
 import { useDialog } from '../utils/useDialog.ts';
 import React, { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
@@ -717,8 +718,8 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
           ? 'ناصح يحلل الصور المرفقة ويجهز ردك...'
           : 'Nasih is analyzing attached photos...'
         : lang === 'ar'
-          ? 'ناصح يجهز الإجابة والبحث المحلي...'
-          : 'Nasih is searching and preparing your reply...'
+          ? 'بجهز الرد...'
+          : 'Preparing your answer...'
     );
     setIsLoading(true);
 
@@ -753,7 +754,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
     const abortController = new AbortController();
     userCancelledAbortRef.current = false;
     activeRequestAbortRef.current = abortController;
-    const timeoutId = window.setTimeout(() => abortController.abort(), 22_000);
+    const timeoutId = window.setTimeout(() => abortController.abort(), NASIH_CHAT_CLIENT_TIMEOUT_MS);
     let streamMessageCreated = false;
     let streamCompleted = false;
     let streamOpened = false;
@@ -830,6 +831,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                 ...m,
                 isEmergency: Boolean(parsed.isEmergency),
                 safetyBanner: typeof parsed.safetyBanner === 'string' ? parsed.safetyBanner : undefined,
+                scopeDecision: parsed.scopeDecision,
                 matchedListings: parsed.matchedListings,
                 recommendations: Array.isArray(parsed.recommendations) ? parsed.recommendations : undefined,
                   potentialOpportunities: Array.isArray(parsed.potentialOpportunities) ? parsed.potentialOpportunities : undefined,
@@ -874,6 +876,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                 isPartial: false,
                 isEmergency: Boolean(parsed.isEmergency),
                 safetyBanner: parsed.safetyBanner,
+                scopeDecision: parsed.scopeDecision,
                 matchedListings: parsed.matchedListings,
                 recommendations: Array.isArray(parsed.recommendations) ? parsed.recommendations : undefined,
                   potentialOpportunities: Array.isArray(parsed.potentialOpportunities) ? parsed.potentialOpportunities : undefined,
@@ -964,6 +967,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
 
       if (!streamCompleted && shouldAllowChatFallback && !streamOpened && !abortController.signal.aborted) {
         const chatRes = await safeApiFetch<{
+          scopeDecision?: NasihMessage['scopeDecision'];
           reply?: string;
           matchedListings?: ListingItem[];
           recommendations?: NasihMatchRecommendation[];
@@ -1021,6 +1025,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
           timestamp: new Date().toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' }),
           isEmergency: Boolean(data.isEmergency),
           safetyBanner: data.safetyBanner,
+          scopeDecision: data.scopeDecision,
           matchedListings: data.matchedListings,
           recommendations: Array.isArray(data.recommendations) ? data.recommendations : undefined,
           potentialOpportunities: Array.isArray(data.potentialOpportunities) ? data.potentialOpportunities : undefined,
@@ -1850,7 +1855,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                     ) : msg.isStreaming ? (
                       <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
                         <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-700" />
-                        {lang === 'ar' ? 'ناصح يجهز الرد والبحث...' : 'Searching & preparing reply...'}
+                        {lang === 'ar' ? 'بجهز الرد...' : 'Preparing your answer...'}
                       </span>
                     ) : null}
                   </div>
@@ -1965,7 +1970,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
                         </div>
                       ))}
                     </div>
-                  ) : msg.matchStatus === 'awaiting_match' ? (
+                  ) : msg.matchStatus === 'awaiting_match' && msg.scopeDecision?.classification !== 'out_of_scope' ? (
                     <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50/70 px-2.5 py-2 text-[11px] text-sky-950">
                       {lang === 'ar'
                         ? 'حالة الاحتياج: مقبول ضمن نطاق المنصة، والبحث الحالي لم يصل بعد لمقدم متاح. يمكنك حفظ الاحتياج كمسودة لمراجعته ونشره أو تعديل الشروط (الموقع/أونلاين/التوقيت) دون وعود بإشعارات تلقائية غير منفذة.'
@@ -2257,6 +2262,7 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
 
                   {/* Single or Multi-Item Reviewable Draft Cards (Nasih prepares, User decides & prices!) */}
                   {(() => {
+                    if (msg.scopeDecision?.classification === 'out_of_scope') return null;
                     const msgDrafts =
                       msg.drafts && msg.drafts.length > 0
                         ? msg.drafts
@@ -2539,14 +2545,14 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
             ))}
 
             {isLoading && (
-              <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+              <div role="status" data-nasih-preparing="true" className="flex items-center justify-between gap-2 text-xs text-slate-500">
                 <div className="flex items-center gap-2 min-w-0">
                   <Loader2 className="h-4 w-4 animate-spin text-sky-700 shrink-0" />
                   <span className="truncate">
                     {loadingPhase ||
                       (lang === 'ar'
-                        ? 'ناصح يبحث في المصادر العالمية والفرص المسجلة ويجهز ردك...'
-                        : 'Nasih is searching live web sources & registered opportunities...')}
+                        ? 'بجهز الرد...'
+                        : 'Preparing your answer...')}
                   </span>
                 </div>
                 <button
@@ -2605,8 +2611,8 @@ export const NasihFloatingWidget: React.FC<NasihFloatingWidgetProps> = ({
               {failedSpeechRef.current && <button className="ms-2 underline" onClick={() => { const failed=failedSpeechRef.current; if(failed) void startBrowserFallbackSpeech(failed.id, messages.find(m => m.id === failed.id)?.text || failed.text); }}>{lang === 'ar' ? 'جرّب صوت الجهاز' : 'Try device voice'}</button>}
             </div>
           )}
-          {errorBanner && (
-            <div className="border-t border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800 flex items-center justify-between gap-2">
+          {errorBanner && !isLoading && (
+            <div data-nasih-error="true" className="border-t border-rose-200 bg-rose-50 px-3.5 py-2 text-xs text-rose-800 flex items-center justify-between gap-2">
               <span className="line-clamp-2 flex-1">{errorBanner}</span>
               <div className="flex items-center gap-1.5 shrink-0">
                 {lastFailedRequest && !isLoading && (

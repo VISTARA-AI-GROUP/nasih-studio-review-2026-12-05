@@ -51,6 +51,7 @@ import { classifyNasihScope, scopeRefusal } from './nasihScope.ts';
 import type { NasihScopeDecision } from './nasihScope.ts';
 import { recordAudit } from './auditLog.ts';
 import { publicSnapshot } from './publicSnapshot.ts';
+import { NASIH_CHAT_DEADLINE_MS } from '../shared/chatPolicy.ts';
 
 export const KHABEER_BASE_URL = 'https://api.5abeer.ai';
 export const KHABEER_V1BETA_URL = 'https://api.5abeer.ai/v1beta';
@@ -109,8 +110,9 @@ export interface KhabeerValidationResult {
   error?: string;
 }
 
-const TOTAL_CHAT_DEADLINE_MS = 20_000;
-const TOTAL_RESEARCH_DEADLINE_MS = 20_000;
+const TOTAL_CHAT_DEADLINE_MS = NASIH_CHAT_DEADLINE_MS;
+const TOTAL_RESEARCH_DEADLINE_MS = NASIH_CHAT_DEADLINE_MS;
+const LEGACY_SPEECH_DEADLINE_MS = 20_000;
 const MIN_ATTEMPT_BUDGET_MS = 4_000;
 const MIN_SYNTHESIS_RESERVE_MS = 8_000;
 const VISION_STAGE_CAP_MS = 14_000;
@@ -1048,6 +1050,7 @@ export interface NasihChatResponse {
 
 export interface NasihStreamCallbacks {
   onMeta?: (payload: {
+    scopeDecision?: NasihScopeDecision;
     executionMode: NasihExecutionMode;
     isEmergency: boolean;
     safetyBanner?: string;
@@ -1321,7 +1324,7 @@ async function executeNasihCore(
       ...extra,
     };
     recordAudit(req.callerSession?.accountId || 'guest', 'nasih_completed', { totalMs: elapsed, apiCalls: 0, tokenUsageKnown: true, inputTokens: 0, outputTokens: 0, billedCostKnown: false });
-    streamCallbacks?.onMeta?.({ executionMode: 'standard_chat', isEmergency: false, matchedListings: result.matchedListings, recommendations: result.recommendations, matchStatus: result.matchStatus, clarificationNeeded: false, firstVisibleResponseMs: elapsed });
+    streamCallbacks?.onMeta?.({ scopeDecision, executionMode: 'standard_chat', isEmergency: false, matchedListings: result.matchedListings, recommendations: result.recommendations, matchStatus: result.matchStatus, clarificationNeeded: false, firstVisibleResponseMs: elapsed });
     streamCallbacks?.onDelta?.(reply);
     streamCallbacks?.onDone?.(result);
     return result;
@@ -2104,7 +2107,7 @@ async function executeNasihCore(
   } else {
     // Preserve the known unary primary when no independent backup is configured.
     // With a direct backup, reserve time rather than exhausting the whole deadline.
-    const chatAttemptMs = geminiClient ? 8_000 : TOTAL_CHAT_DEADLINE_MS;
+    const chatAttemptMs = geminiClient ? 30_000 : TOTAL_CHAT_DEADLINE_MS;
     const complexQuery = executionMode !== 'local_service' && isComplexReasoningQuery({ ...req, message: safeUserMessage });
     if (khabeerClient) {
       if (complexQuery && khabeerStatus.capabilities.complexChatModels.length > 0) {
@@ -2117,13 +2120,13 @@ async function executeNasihCore(
     if (geminiClient && Date.now() >= (providerQuotaCooldownUntil.gemini ?? 0)) {
       const nowChk = Date.now();
       if (nowChk >= (modelCooldownUntil['gemini:gemini-3.1-flash-lite'] ?? 0)) {
-        pushCandidate('gemini', 'gemini-3.1-flash-lite', 8_000);
+        pushCandidate('gemini', 'gemini-3.1-flash-lite', TOTAL_CHAT_DEADLINE_MS);
       }
     }
   }
 
   // Reserve the second attempt for a configured independent provider, rather than
-  // spending the whole20-second deadline on aliases at the primary gateway.
+  // spending the whole chat deadline on aliases at the primary gateway.
   if (!isMockExecution && !hasImage && executionMode !== 'web_research') {
     const directIndex = candidates.findIndex(candidate => candidate.provider === 'gemini');
     if (directIndex > 1 && candidates[0]?.provider === 'khabeer') candidates.splice(1, 0, candidates.splice(directIndex, 1)[0]);
@@ -2821,7 +2824,7 @@ export async function runNasihTTS(text: string, fallbackLang: Lang, signal?: Abo
     ? 'Warm, affectionate, calm, trustworthy and friendly Egyptian Arabic male voice speaking naturally with gentle empathy'
     : 'Warm, affectionate, calm, trustworthy and friendly male voice speaking naturally with gentle empathy';
 
-  const deadlineAt = Date.now() + TOTAL_CHAT_DEADLINE_MS;
+  const deadlineAt = Date.now() + LEGACY_SPEECH_DEADLINE_MS;
   const remainingMs = () => deadlineAt - Date.now();
 
   const invokeTTS = async (client: GoogleGenAI, modelName: string, budgetMs: number) => {
@@ -2860,7 +2863,7 @@ export async function runNasihTTS(text: string, fallbackLang: Lang, signal?: Abo
   const khabeerStatus = await getCachedKhabeerValidation(Math.min(2_500, Math.max(1_000, remainingMs())));
   const khabeerClient =
     khabeerStatus.connected && khabeerStatus.capabilities.ttsModels.length > 0
-      ? getKhabeerClient(TOTAL_CHAT_DEADLINE_MS)
+      ? getKhabeerClient(LEGACY_SPEECH_DEADLINE_MS)
       : null;
 
   let response: Awaited<ReturnType<typeof invokeTTS>> | null = null;
@@ -2881,7 +2884,7 @@ export async function runNasihTTS(text: string, fallbackLang: Lang, signal?: Abo
   }
 
   if (!response && remainingMs() >= MIN_ATTEMPT_BUDGET_MS) {
-    const geminiClient = getOptionalGeminiClient('v1beta', TOTAL_CHAT_DEADLINE_MS);
+    const geminiClient = getOptionalGeminiClient('v1beta', LEGACY_SPEECH_DEADLINE_MS);
     if (!geminiClient) {
       throw lastError ?? new Error('GEMINI_API_KEY is not configured on the server.');
     }
@@ -3059,7 +3062,7 @@ export async function runNasihTranscribe(
   const khabeerStatus = await getCachedKhabeerValidation(Math.min(2_500, Math.max(1_000, remainingMs())));
   const khabeerClient =
     khabeerStatus.connected && khabeerStatus.capabilities.transcribeModels.length > 0
-      ? getKhabeerClient(TOTAL_CHAT_DEADLINE_MS)
+      ? getKhabeerClient(TRANSCRIPTION_ATTEMPT_CAP_MS)
       : null;
 
   let response: Awaited<ReturnType<typeof invokeTranscribe>> | null = null;
@@ -3092,7 +3095,7 @@ export async function runNasihTranscribe(
   }
 
   if (!response && remainingMs() >= MIN_ATTEMPT_BUDGET_MS) {
-    const geminiClient = getOptionalGeminiClient('v1beta', TOTAL_CHAT_DEADLINE_MS);
+    const geminiClient = getOptionalGeminiClient('v1beta', TRANSCRIPTION_ATTEMPT_CAP_MS);
     if (!geminiClient) {
       throw lastError ?? new Error('GEMINI_API_KEY is not configured on the server.');
     }

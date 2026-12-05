@@ -1,3 +1,30 @@
+# Latest bounded repair — 5 December 2026
+
+The owner requested only four changes:60-second chat deadlines with a preparing
+state; medical refusal without need/draft cards; Azure key/region/voice credentials
+and no1400-character clip; no bare KYC identity claims in demo cards/details.
+This follow-up stays within those four items. The separate tutor-question wording
+regression is preserved outside Git at /tmp/nasih-tutor-availability-regression.patch
+and is not included in this bounded change.
+
+The previous Studio review source is06377ae in the private repository
+VISTARA-AI-GROUP/nasih-studio-review-2026-12-05. Its CI47442458472 succeeded.
+The owner then imported that repository into Studio; the import banner said
+compatibility files were rewritten. The displayed original logo/tagline, medical
+refusal and350Nebu card were observed in owner screenshots, along with a timeout.
+Do not claim an exact runtime-source match or working two-way GitHub binding.
+Imported code explicitly does not stay synced; never send the owner back to an
+unobserved Pull button or recreate connections. No current direct runtime URL
+was provided to this session. See docs/verification/four-fixes-2026-12-05.json.
+
+Local checks:43 core,11 Azure/HTTP,66 original, types/build and controlled
+Arabic/English Chromium checks passed. Both real HTTP route handlers completed
+synthetic23-second model requests with200. Cloud health: model=true, speech/maps/
+places=false, demo=false. This is not proof of the AI Studio deployment's health,
+live natural voice or live Maps. No credentials were added or exported.
+
+---
+
 # Latest: private Studio review copy — 5 December 2026
 
 This checkout is `VISTARA-AI-GROUP/nasih-studio-review-2026-12-05`,

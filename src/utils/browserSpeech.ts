@@ -9,8 +9,7 @@ export function cleanTextForBrowserSpeech(raw: string): string {
     .replace(/https?:\/\/\S+/g, '')
     .replace(/[#*_>`~|•]/g, ' ')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 1400);
+    .trim();
 }
 
 export function isPredominantlyArabicText(text: string, fallbackLang: Lang): boolean {

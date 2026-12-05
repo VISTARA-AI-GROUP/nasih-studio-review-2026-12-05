@@ -26,7 +26,7 @@ export class AzureSpeechError extends Error {
 }
 
 export function hasAzureSpeechSettings(env: NodeJS.ProcessEnv = process.env): boolean {
-  return Boolean(env.AZURE_SPEECH_KEY || env.AZURE_SPEECH_REGION);
+  return Boolean(env.AZURE_SPEECH_KEY || env.AZURE_SPEECH_REGION || env.AZURE_SPEECH_VOICE);
 }
 
 export function isAzureSpeechConfigured(): boolean {
